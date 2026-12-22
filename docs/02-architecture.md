@@ -3,4 +3,4 @@ Stack: see adr/0001-stack.md.
 
 - src/main.ts: creates the Phaser game and registers scenes.
 - src/core/: shared systems. Keep logic free of Phaser imports where possible so it can be tested in Node.
-- missions/: one folder per mission; contract in missions/CONTRACT.md (finalized in US-002).
+- missions/: one folder per mission; contract v1 in missions/CONTRACT.md and src/core/mission.ts (ADR-0002).

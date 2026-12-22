@@ -1,6 +1,6 @@
 # anomaly-files: Product Backlog
 
-**Revision:** 1 | **Updated:** 2026-12-21
+**Revision:** 2 | **Updated:** 2026-12-22
 
 ## Definition of Ready
 Value + acceptance criteria; dependencies unblocked; designs/contracts available; 5 points or less; open questions answered (or a spike first).
@@ -29,7 +29,7 @@ As a player or developer, I want this so that the core game works.
 
 ### US-002 (EP-01) Finalize mission contract
 As a player or developer, I want this so that the core game works.
-**Priority:** Must | **Points:** 3 | **Status:** Ready | **Sprint:** SPR-00 | **Depends on:** US-001
+**Priority:** Must | **Points:** 3 | **Status:** In Review | **Sprint:** SPR-00 | **Depends on:** US-001
 **Acceptance criteria**
 - Given the previous stories are done, when this is finished, then a written contract covers enter, all four results and save/load.
 
@@ -94,5 +94,6 @@ As a player or developer, I want this so that the core game works.
 - Given the previous stories are done, when this is finished, then another player has tried it and findings are logged.
 
 ## Ideas (unsorted)
+- Passed missions tab and replay (GDD 3.9): no story covers it yet.
 
 ## Bugs and tech debt

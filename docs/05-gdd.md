@@ -1,6 +1,11 @@
-# The Anomaly Files – Game Design Document v0.5
+# The Anomaly Files – Game Design Document v0.6
 Previous title: Infinite Flow · Single-player supernatural survival mystery · Web browser · Status: Core Design
 Items marked **(Proposed)** still need confirmation.
+
+## Changes from v0.5
+- Passed missions move to their own board tab; replays are unlimited and each pass pays half the first payout.
+- An owned take-home item never appears in its map again and can be bought back if lost.
+- Menus do not pause a mission.
 
 ## Changes from v0.4
 - Fixed difficulty per mission; the board draws missions, not tiers.
@@ -75,10 +80,12 @@ One normal mission at a time, showing name, code, difficulty, description, anoma
 A browser game cannot reliably tell a deliberate close from a crash, so closing or refreshing resumes at the last autosave with danger still active. Choosing Quit in a no-exit mission is death.
 
 ### 3.9 Replay
-- Completed missions only **(Proposed)**.
+- Completed missions only, listed in the Passed tab of the mission board, separate from unplayed missions.
+- Same rules, features and penalties as a normal run, including exit, reject and death.
+- Passing pays 50% of the SP paid on the first pass, on every replay pass, with no limit.
+- Take-home items already owned do not appear; ones not yet owned can still be found.
 - Does not change pool eligibility or reset database progress.
-- Passing a replay pays 50% of the normal reward once per mission; later replays pay nothing. Death carries the full penalty.
-- Unavailable while a mission is suspended **(Proposed)**.
+- While any mission (normal or replay) is suspended, no other can be entered.
 
 ### 3.10 Types
 Investigation, Data Collection, Containment, Rescue, Survival / Escape, Special Operation. A mission may have several objectives; capture is not always required.
@@ -111,7 +118,7 @@ Per-player mission state lives in Player Data.
 - Sources: free A.R.C. supply, shop (SP), found in missions.
 - A required item neither owned nor affordable is lent by A.R.C. **(Proposed)**.
 - Each mission sets which found items can be taken home, including special items not sold.
-- Take-home items move to Storage on passing and can be owned only once; if lost, earned again by replay **(Proposed)**.
+- Take-home items move to Storage on passing and can be owned only once. An owned item never appears in that map again; if lost, it can be bought back in the shop.
 - Core provides "use on object"; each mission decides what reacts.
 
 ## 4. Anomaly and Rule System
@@ -151,7 +158,7 @@ A mission can fail by its own criteria, even while the player is at base. SP and
 ## 6. Rewards and Currency
 - SP buys items, unlocks content and supports progression.
 - Reward = Base Difficulty Reward + optional, investigation and discovery bonuses. Values not finalized.
-- Replay pays 50% once per mission.
+- Replay pays 50% of the first payout, on every pass.
 - Statistics: current, earned, spent, lost, highest held.
 
 ## 7. Inventory and Items
@@ -204,9 +211,11 @@ Explorable top-down 2D map: small, central, institutional, liminal undertone, is
 
 Controls (proposed): WASD/arrows move, E interact, mouse for interface.
 
+Opening a menu during a mission does not pause it.
+
 ### 10.1 UI
 - HUD: status, SP, assignment indicator, interaction prompt, notifications.
-- Assignment Terminal: details, briefing, equipment, Enter/Return, Reject, Replay, Suspended status, completion notice.
+- Assignment Terminal: details, briefing, equipment, Enter/Return, Reject, Passed missions tab, Suspended status, completion notice.
 - Database: list, search/filter, status, detail, locked and recorded information.
 - Inventory: storage, detail, quantity, weight, carried, capacity, remaining, prepare/remove; blocked when overweight.
 - Operations Terminal: overview, statistics, mission history, death and SP records, notifications.
@@ -218,6 +227,7 @@ Autosave on completion, failure, rejection, exit, entry, purchases, inventory ch
 - Unique Player ID, independent data.
 - Saves reference content IDs; definitions are not copied.
 - Save Version supports structure changes.
+- When an update changes a mission with a suspended map: progress is kept if the mission's core (rules, objectives, puzzles) is unaffected; otherwise the map restarts, clues are kept and there is no penalty.
 - Leaving mid-mission follows 3.7 and 3.8.
 - Results are processed once, preventing duplicate rewards or wrong item loss.
 - Browser save first, with export/import **(Proposed)**. All saving goes through one module so online saves can be added later without changing missions.
@@ -229,7 +239,7 @@ Autosave on completion, failure, rejection, exit, entry, purchases, inventory ch
 | Status | Location, mission ID, assignment ID, status (Assigned, Entered, Suspended, Resolved), last save |
 | Progression | SP, unlocked content, flags, story progress |
 | Inventory | Owned, quantities, storage, carried, equipped, loadout |
-| Missions | Completed, failed, participated, history, replay records and claimed rewards, active or suspended snapshot |
+| Missions | Completed, failed, participated, history, replay records, first-pass payout, owned take-home items, active or suspended snapshot |
 | Anomalies | Encountered, recorded, discovered information, archives |
 | Settings | Master, music, SFX volume, language, controls, display |
 
@@ -272,7 +282,7 @@ missions/     REGISTRY.md, CONTRACT.md, _template/, m001/ (mission, anomaly, map
 | UC-06 Exit | Use exit point, save snapshot, mark Suspended, return |
 | UC-07 Return | Prepare, enter, load snapshot, continue run |
 | UC-08 Reject | Check permission, delete saved map, return to pool, draw |
-| UC-09 Replay | Pick completed mission, prepare, run, one-time 50% reward or full death penalty |
+| UC-09 Replay | Pick completed mission, prepare, run, 50% reward on every pass, normal penalties |
 | UC-10 Purchase | Select, check SP, deduct, add, update statistics, save |
 | UC-11 Discover | Enter, record Encountered, save information, unlock Recorded on passing |
 | UC-12 Save | Manual updates Last Save Time; auto keeps SP, inventory, history, discovery consistent |
