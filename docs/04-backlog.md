@@ -23,7 +23,7 @@ Value + acceptance criteria; dependencies unblocked; designs/contracts available
 ## Ordered backlog
 ### US-001 (EP-01) Confirm stack, empty game runs
 As a player or developer, I want this so that the core game works.
-**Priority:** Must | **Points:** 2 | **Status:** In Review | **Sprint:** SPR-00 | **Depends on:** -
+**Priority:** Must | **Points:** 2 | **Status:** Done | **Sprint:** SPR-00 | **Depends on:** -
 **Acceptance criteria**
 - Given the previous stories are done, when this is finished, then the project starts and a blank scene shows in the browser.
 

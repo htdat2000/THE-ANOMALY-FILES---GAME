@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 2 | **Updated:** 2026-12-21 | **By chat:** US-001 build | **Status:** Sprint 0
+**Revision:** 3 | **Updated:** 2026-12-21 | **By chat:** US-001 build | **Status:** Sprint 0
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -11,7 +11,7 @@ Stack (ADR-0001): TypeScript, Vite, Phaser 4, Vitest, browser save. GDD: docs/05
 SPR-00 (from 2026-12-21, 1 week) | Goal: stack confirmed, contract final, empty game runs | 4 h/day, 5 days assumed
 | Story | Title | Status | Points | Notes |
 |---|---|---|---|---|
-| US-001 | Confirm stack, empty game runs | In Review | 2 | PO to run and commit |
+| US-001 | Confirm stack, empty game runs | Done | 2 | PO ran it in Codespaces |
 | US-002 | Finalize mission contract | Ready | 3 | after US-001 |
 
 ## 3. Forecast
@@ -39,11 +39,12 @@ src/main.ts game entry; src/core/ shared systems; tests/; missions/ one folder p
 | 3 | Mission 001 idea | PO | US-010 | mission |
 
 ## 7. Next up
-1. Check US-001 locally, then US-002
+1. US-002
 
 ## 8. Not verified (needs human)
-US-001: run `npm ci && npm run dev` on your machine, see a dark blank canvas, commit to main. Checked only in headless Chromium.
+Nothing pending.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-21 | US-001 close | PO ran it in Codespaces: blank scene shows; story Done once committed
 - 2026-12-21 | US-001 build | Scaffold on Phaser 4; typecheck, test, build, headless load passed
 - 2026-12-21 | planning | Created project skeleton and backlog; no code yet
