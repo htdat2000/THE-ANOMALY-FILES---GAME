@@ -1,4 +1,13 @@
 # The Anomaly Files
+## Run
+Needs Node 22.12+ or 24+.
+
+    npm ci
+    npm run dev        # open the printed URL
+    npm test
+    npm run typecheck
+    npm run build
+
 ## How to work
 1. New chat: attach docs/00-project-state.md, name one story ID, attach only the files it needs.
 2. Build, then test it yourself. Report: did / expected / saw.

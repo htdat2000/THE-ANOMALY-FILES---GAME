@@ -1,2 +1,6 @@
-# Architecture (to be completed in US-001 and US-002)
-See 00-project-state.md section 1 and missions/CONTRACT.md.
+# Architecture
+Stack: see adr/0001-stack.md.
+
+- src/main.ts: creates the Phaser game and registers scenes.
+- src/core/: shared systems. Keep logic free of Phaser imports where possible so it can be tested in Node.
+- missions/: one folder per mission; contract in missions/CONTRACT.md (finalized in US-002).
