@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 5 | **Updated:** 2026-12-22 | **By chat:** US-002 close | **Status:** Sprint 0
+**Revision:** 6 | **Updated:** 2026-12-23 | **By chat:** US-003 build | **Status:** Sprint 0
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -13,6 +13,7 @@ SPR-00 (from 2026-12-21, 1 week) | Goal: stack confirmed, contract final, empty 
 |---|---|---|---|---|
 | US-001 | Confirm stack, empty game runs | Done | 2 | PO ran it in Codespaces |
 | US-002 | Finalize mission contract | Done | 3 | accepted by PO |
+| US-003 | Walk around the base | In Review | 3 | pulled in early; awaiting PO try |
 
 ## 3. Forecast
 Unknown until 2-3 sprints give a real velocity.
@@ -30,7 +31,7 @@ Unknown until 2-3 sprints give a real velocity.
 ## 5. Contracts and conventions
 Mission contract: v1 in missions/CONTRACT.md + src/core/mission.ts (accepted). All saving goes through one module.
 ### Code map
-src/main.ts game entry; src/core/ shared systems; tests/; missions/ one folder per mission.
+src/main.ts game entry; src/core/ shared systems (base.ts: map, movement); src/scenes/ Phaser views; tests/; missions/ one folder per mission.
 
 ## 6. Open questions, blockers, risks
 | # | Item | Owner | Needed by | Affects |
@@ -40,12 +41,13 @@ src/main.ts game entry; src/core/ shared systems; tests/; missions/ one folder p
 | 3 | Mission 001 idea | PO | US-010 | mission |
 
 ## 7. Next up
-1. US-003 (walk around the base)
+1. PO tries US-003, then US-004 (interact, assignment terminal)
 
 ## 8. Not verified (needs human)
-Nothing pending.
+US-003: walk the base in your browser (WASD, arrows, walls), then commit.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-23 | US-003 build | Base map and collision; typecheck, 4 new tests, build, headless run passed; In Review
 - 2026-12-22 | US-002 close | PO confirmed Done; SPR-00 stories complete (5 points)
 - 2026-12-22 | US-002 review | PO set replay and menu rules; GDD v0.6, contract updated
 - 2026-12-22 | US-002 build | Contract, types, fixture test, ADR-0002; tsconfig now checks missions/; passed in a scratch copy
