@@ -1,16 +1,20 @@
 import * as Phaser from 'phaser';
-import { m000 } from '../../missions/m000/definition';
-import { TERMINAL, assign, describeAssignment, nearTerminal } from '../core/assignment';
+import { trainingRoom } from '../../missions/m000';
+import { GATE, TERMINAL, assign, describeAssignment, nearGate, nearTerminal } from '../core/assignment';
 import { COLS, PLAYER_HALF, ROOMS, ROWS, SPAWN, TILE, isWall, move } from '../core/base';
+import type { MissionResult } from '../core/mission';
+import { EMPTY_BOARD, applyResult, describeResult, startRun } from '../core/run';
 
 type KeyName = 'W' | 'A' | 'S' | 'D' | 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'E' | 'ESC';
+
+const MISSIONS = [trainingRoom];
 
 export class BaseScene extends Phaser.Scene {
   private keys!: Record<KeyName, Phaser.Input.Keyboard.Key>;
   private player!: Phaser.GameObjects.Rectangle;
   private prompt!: Phaser.GameObjects.Text;
   private panel!: Phaser.GameObjects.Text;
-  private assignedId: string | null = null; // not saved until US-007
+  private board = EMPTY_BOARD; // not saved until US-007
 
   constructor() {
     super('base');
@@ -31,17 +35,17 @@ export class BaseScene extends Phaser.Scene {
         .setOrigin(0.5);
     }
     this.add.rectangle(TERMINAL.x, TERMINAL.y, TILE, TILE * 0.7, 0x2f6f62);
+    this.add.rectangle(GATE.x, GATE.y, TILE * 2, TILE * 0.7, 0x5b4a8a);
     this.player = this.add.rectangle(SPAWN.x, SPAWN.y, PLAYER_HALF * 2, PLAYER_HALF * 2, 0xd9a441);
     const style = { fontFamily: 'monospace', fontSize: '16px', color: '#d7f5e8', backgroundColor: '#101418' };
-    this.prompt = this.add
-      .text(TERMINAL.x, TERMINAL.y + TILE, 'E: Assignment Terminal', { ...style, padding: { x: 6, y: 4 } })
-      .setOrigin(0.5, 0)
-      .setVisible(false);
+    this.prompt = this.add.text(0, 0, '', { ...style, padding: { x: 6, y: 4 } }).setOrigin(0.5).setVisible(false);
     this.panel = this.add
       .text(480, 270, '', { ...style, padding: { x: 24, y: 20 }, wordWrap: { width: 500 } })
       .setOrigin(0.5)
       .setVisible(false);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,ESC') as typeof this.keys;
+    // Keys released while asleep would otherwise stay held.
+    this.events.on(Phaser.Scenes.Events.WAKE, () => this.input.keyboard!.resetKeys());
   }
 
   update(_time: number, deltaMs: number) {
@@ -58,13 +62,42 @@ export class BaseScene extends Phaser.Scene {
     const next = move(this.player, dirX, dirY, Math.min(deltaMs, 50) / 1000);
     this.player.setPosition(next.x, next.y);
 
-    const near = nearTerminal(this.player);
-    this.prompt.setVisible(near);
-    if (near && use) {
-      const mission = assign([m000], this.assignedId);
-      this.assignedId = mission?.id ?? null;
-      this.panel.setText(`${describeAssignment(mission)}\n\nE / Esc: close`).setVisible(true);
+    if (nearTerminal(this.player)) {
+      this.showPrompt('E: Assignment Terminal', TERMINAL.x, TERMINAL.y + TILE * 1.3);
+      if (use) this.openTerminal();
+    } else if (nearGate(this.player)) {
+      const mission = MISSIONS.find((m) => m.definition.id === this.board.assignedId);
+      const label = mission ? `E: Enter ${mission.definition.code}` : 'No assignment. Check the terminal.';
+      this.showPrompt(label, GATE.x, GATE.y - TILE);
+      if (use && mission) this.enter(mission);
+    } else {
       this.prompt.setVisible(false);
     }
+  }
+
+  private showPrompt(text: string, x: number, y: number) {
+    this.prompt.setText(text).setPosition(x, y).setVisible(true);
+  }
+
+  private showPanel(text: string) {
+    this.panel.setText(`${text}\n\nE / Esc: close`).setVisible(true);
+    this.prompt.setVisible(false);
+  }
+
+  private openTerminal() {
+    const pool = MISSIONS.map((m) => m.definition);
+    const mission = assign(pool, this.board.assignedId, this.board.completedIds);
+    this.board = { ...this.board, assignedId: mission?.id ?? null };
+    this.showPanel(describeAssignment(mission));
+  }
+
+  private enter(mission: (typeof MISSIONS)[number]) {
+    this.prompt.setVisible(false);
+    this.scene.sleep();
+    startRun(mission, this.game, (result: MissionResult) => {
+      this.board = applyResult(this.board, mission.definition.id, result);
+      this.scene.wake();
+      this.showPanel(describeResult(result));
+    });
   }
 }

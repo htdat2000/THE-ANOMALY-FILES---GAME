@@ -3,10 +3,14 @@ import { TILE } from './base';
 import type { MissionDefinition } from './mission';
 
 export const TERMINAL = { x: 13.5 * TILE, y: 3.5 * TILE };
+/** Mission Gate in the Transition Chamber. */
+export const GATE = { x: 16 * TILE, y: 15.5 * TILE };
 const REACH = 1.5 * TILE;
 
-export const nearTerminal = (p: { x: number; y: number }) =>
-  Math.hypot(p.x - TERMINAL.x, p.y - TERMINAL.y) <= REACH;
+type Point = { x: number; y: number };
+const near = (p: Point, target: Point) => Math.hypot(p.x - target.x, p.y - target.y) <= REACH;
+export const nearTerminal = (p: Point) => near(p, TERMINAL);
+export const nearGate = (p: Point) => near(p, GATE);
 
 /**
  * Keeps the current assignment; otherwise draws one uncompleted mission with equal chance.

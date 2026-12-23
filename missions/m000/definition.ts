@@ -8,7 +8,8 @@ export const m000: MissionDefinition = {
   description: 'A sealed A.R.C. training room.',
   briefing: 'Enter, look around, and report back.',
   exitAllowed: true, rejectable: true,
-  requiredItemIds: [], takeHomeItemIds: [], objectives: [],
+  requiredItemIds: [], takeHomeItemIds: [],
+  objectives: [{ id: 'report', name: 'Report', description: 'File the report.', required: true, rewardSp: 0 }],
   rewards: { baseSp: 0 },
   penalties: { deathSp: 0, failureSp: 0, failureItemIds: [] },
 };

@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 9 | **Updated:** 2026-12-23 | **By chat:** US-004 close | **Status:** Sprint 0
+**Revision:** 10 | **Updated:** 2026-12-23 | **By chat:** US-005 build | **Status:** Sprint 0
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -15,6 +15,7 @@ SPR-00 (from 2026-12-21, 1 week) | Goal: stack confirmed, contract final, empty 
 | US-002 | Finalize mission contract | Done | 3 | accepted by PO |
 | US-003 | Walk around the base | Done | 3 | pulled in early; PO tried it |
 | US-004 | Interact, assignment terminal | Done | 3 | pulled in early; PO tried it |
+| US-005 | Enter dummy mission, complete or die | In Review | 5 | pulled in early; PO to try it |
 
 ## 3. Forecast
 Unknown until 2-3 sprints give a real velocity.
@@ -32,7 +33,7 @@ Unknown until 2-3 sprints give a real velocity.
 ## 5. Contracts and conventions
 Mission contract: v1 in missions/CONTRACT.md + src/core/mission.ts (accepted). All saving goes through one module.
 ### Code map
-src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assignment.ts: draw, terminal); src/scenes/ Phaser views; tests/; missions/ one folder per mission.
+src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assignment.ts: draw, terminal, gate; run.ts: mission visit, results); src/scenes/ Phaser views; tests/; missions/ one folder per mission.
 
 ## 6. Open questions, blockers, risks
 | # | Item | Owner | Needed by | Affects |
@@ -42,12 +43,13 @@ src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assign
 | 3 | Mission 001 idea | PO | US-010 | mission |
 
 ## 7. Next up
-1. US-005 (dummy mission, complete or die)
+1. PO tries and commits US-005, then US-006 (exit, resume, reject)
 
 ## 8. Not verified (needs human)
-Nothing pending.
+US-005 in Codespaces: `npm test`, then play all three results (1, 2, 3).
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-23 | US-005 build | Gate, run.ts, m000 view; typecheck, 4 new tests, build, headless playthrough in scratch copy; In Review
 - 2026-12-23 | US-004 close | PO: panel works on E; Done once committed
 - 2026-12-23 | US-004 build | Terminal and draw; typecheck, 4 new tests, build, headless panel check in scratch copy; In Review
 - 2026-12-23 | US-003 close | PO ran it: works without errors; Done once committed
