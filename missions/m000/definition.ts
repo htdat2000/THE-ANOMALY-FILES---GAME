@@ -1,0 +1,14 @@
+import type { MissionDefinition } from '../../src/core/mission';
+
+/** Placeholder for testing the mission loop. Not mission 001. */
+export const m000: MissionDefinition = {
+  contractVersion: 1,
+  id: 'm000', code: 'AF-000', name: 'Training Room', version: '1', anomalyId: 'a000',
+  difficulty: 'easy', type: 'Investigation',
+  description: 'A sealed A.R.C. training room.',
+  briefing: 'Enter, look around, and report back.',
+  exitAllowed: true, rejectable: true,
+  requiredItemIds: [], takeHomeItemIds: [], objectives: [],
+  rewards: { baseSp: 0 },
+  penalties: { deathSp: 0, failureSp: 0, failureItemIds: [] },
+};
