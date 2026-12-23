@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 6 | **Updated:** 2026-12-23 | **By chat:** US-003 build | **Status:** Sprint 0
+**Revision:** 7 | **Updated:** 2026-12-23 | **By chat:** US-003 close | **Status:** Sprint 0
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -13,7 +13,7 @@ SPR-00 (from 2026-12-21, 1 week) | Goal: stack confirmed, contract final, empty 
 |---|---|---|---|---|
 | US-001 | Confirm stack, empty game runs | Done | 2 | PO ran it in Codespaces |
 | US-002 | Finalize mission contract | Done | 3 | accepted by PO |
-| US-003 | Walk around the base | In Review | 3 | pulled in early; awaiting PO try |
+| US-003 | Walk around the base | Done | 3 | pulled in early; PO tried it |
 
 ## 3. Forecast
 Unknown until 2-3 sprints give a real velocity.
@@ -41,12 +41,13 @@ src/main.ts game entry; src/core/ shared systems (base.ts: map, movement); src/s
 | 3 | Mission 001 idea | PO | US-010 | mission |
 
 ## 7. Next up
-1. PO tries US-003, then US-004 (interact, assignment terminal)
+1. US-004 (interact, assignment terminal)
 
 ## 8. Not verified (needs human)
-US-003: walk the base in your browser (WASD, arrows, walls), then commit.
+Nothing pending.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-23 | US-003 close | PO ran it: works without errors; Done once committed
 - 2026-12-23 | US-003 build | Base map and collision; typecheck, 4 new tests, build, headless run passed; In Review
 - 2026-12-22 | US-002 close | PO confirmed Done; SPR-00 stories complete (5 points)
 - 2026-12-22 | US-002 review | PO set replay and menu rules; GDD v0.6, contract updated
