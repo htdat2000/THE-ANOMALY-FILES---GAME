@@ -1,6 +1,6 @@
 # anomaly-files: Product Backlog
 
-**Revision:** 8 | **Updated:** 2026-12-23
+**Revision:** 9 | **Updated:** 2026-12-23
 
 ## Definition of Ready
 Value + acceptance criteria; dependencies unblocked; designs/contracts available; 5 points or less; open questions answered (or a spike first).
@@ -47,7 +47,7 @@ As a player or developer, I want this so that the core game works.
 
 ### US-005 (EP-02) Enter a dummy mission, complete or die
 As a player or developer, I want this so that the core game works.
-**Priority:** Must | **Points:** 5 | **Status:** In Review | **Sprint:** SPR-00 | **Depends on:** US-004
+**Priority:** Must | **Points:** 5 | **Status:** Done | **Sprint:** SPR-00 | **Depends on:** US-004
 **Acceptance criteria**
 - Given the previous stories are done, when this is finished, then each result returns to base and updates the board.
 
