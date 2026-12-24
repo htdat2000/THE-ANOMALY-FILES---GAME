@@ -4,23 +4,29 @@ import { m000 } from './definition';
 
 const KEY = 'm000';
 
-/** Three test buttons, one per result: keys 1, 2, 3. */
+interface State { switchOn: boolean }
+
+/** Test room: keys 1-3 end the visit with a result, 4 changes the room, 5 exits. */
 class TrainingRoom extends Phaser.Scene {
-  constructor(private readonly host: MissionHost) {
+  constructor(private readonly host: MissionHost, private readonly state: State) {
     super(KEY);
   }
 
   create() {
     this.cameras.main.setBackgroundColor('#1b2420');
-    const text = [
+    const lines = () => [
       'AF-000  Training Room',
+      '',
+      `Wall switch: ${this.state.switchOn ? 'ON' : 'OFF'}`,
       '',
       '1  File the report (complete)',
       '2  Touch the red light (die)',
       '3  Break the seal (fail)',
+      '4  Flip the switch',
+      '5  Leave through the exit',
     ].join('\n');
-    this.add
-      .text(480, 270, text, { fontFamily: 'monospace', fontSize: '20px', color: '#d7f5e8' })
+    const text = this.add
+      .text(480, 270, lines(), { fontFamily: 'monospace', fontSize: '20px', color: '#d7f5e8' })
       .setOrigin(0.5);
     const keyboard = this.input.keyboard!;
     keyboard.once('keydown-ONE', () => {
@@ -29,17 +35,26 @@ class TrainingRoom extends Phaser.Scene {
     });
     keyboard.once('keydown-TWO', () => this.host.finish({ kind: 'dead', cause: 'the red light' }));
     keyboard.once('keydown-THREE', () => this.host.finish({ kind: 'failed', reason: 'the seal was broken' }));
+    keyboard.on('keydown-FOUR', (event: KeyboardEvent) => {
+      if (event.repeat) return;
+      this.state.switchOn = !this.state.switchOn;
+      text.setText(lines());
+      this.host.requestAutosave();
+    });
+    keyboard.once('keydown-FIVE', () => this.host.finish({ kind: 'exited' }));
   }
 }
 
 export const trainingRoom: MissionModule<Phaser.Game> = {
   definition: m000,
   canLoad: (snapshot) => snapshot.missionVersion === m000.version,
-  create(game, _context, host) {
+  create(game, context, host) {
+    const saved = context.snapshot?.state as Partial<State> | undefined;
+    const state: State = { switchOn: saved?.switchOn ?? false };
     return {
-      start: () => void game.scene.add(KEY, new TrainingRoom(host), true),
+      start: () => void game.scene.add(KEY, new TrainingRoom(host, state), true),
       useItem: () => false,
-      saveState: () => ({}),
+      saveState: () => ({ ...state }),
       destroy: () => void game.scene.remove(KEY),
     };
   },

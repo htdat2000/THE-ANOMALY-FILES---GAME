@@ -19,6 +19,10 @@ describe('assignment', () => {
     expect(describeAssignment(other)).toMatch(/no exit/);
     expect(describeAssignment(m000)).not.toMatch(/no exit/);
   });
+  it('shows the suspended status', () => {
+    expect(describeAssignment(m000, true)).toMatch(/Suspended/);
+    expect(describeAssignment(m000)).not.toMatch(/Suspended/);
+  });
   it('is only usable up close', () => {
     expect(nearTerminal(TERMINAL)).toBe(true);
     expect(nearTerminal(SPAWN)).toBe(false);

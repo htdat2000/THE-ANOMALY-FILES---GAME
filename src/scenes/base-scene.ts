@@ -2,12 +2,18 @@ import * as Phaser from 'phaser';
 import { trainingRoom } from '../../missions/m000';
 import { GATE, TERMINAL, assign, describeAssignment, nearGate, nearTerminal } from '../core/assignment';
 import { COLS, PLAYER_HALF, ROOMS, ROWS, SPAWN, TILE, isWall, move } from '../core/base';
-import type { MissionResult } from '../core/mission';
-import { EMPTY_BOARD, applyResult, describeResult, startRun } from '../core/run';
+import { EMPTY_BOARD, applyResult, checkSuspended, describeResult, reject, startRun } from '../core/run';
 
-type KeyName = 'W' | 'A' | 'S' | 'D' | 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'E' | 'ESC';
+type KeyName = 'W' | 'A' | 'S' | 'D' | 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'E' | 'R' | 'ESC';
+/** What R does in the open panel. */
+type RejectStep = 'none' | 'offer' | 'confirm';
 
 const MISSIONS = [trainingRoom];
+const FOOTERS: Record<RejectStep, string> = {
+  none: 'E / Esc: close',
+  offer: 'R: reject    E / Esc: close',
+  confirm: 'R: confirm reject    E / Esc: keep it',
+};
 
 export class BaseScene extends Phaser.Scene {
   private keys!: Record<KeyName, Phaser.Input.Keyboard.Key>;
@@ -15,6 +21,7 @@ export class BaseScene extends Phaser.Scene {
   private prompt!: Phaser.GameObjects.Text;
   private panel!: Phaser.GameObjects.Text;
   private board = EMPTY_BOARD; // not saved until US-007
+  private rejectStep: RejectStep = 'none';
 
   constructor() {
     super('base');
@@ -43,7 +50,7 @@ export class BaseScene extends Phaser.Scene {
       .text(480, 270, '', { ...style, padding: { x: 24, y: 20 }, wordWrap: { width: 500 } })
       .setOrigin(0.5)
       .setVisible(false);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,ESC') as typeof this.keys;
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,R,ESC') as typeof this.keys;
     // Keys released while asleep would otherwise stay held.
     this.events.on(Phaser.Scenes.Events.WAKE, () => this.input.keyboard!.resetKeys());
   }
@@ -52,8 +59,10 @@ export class BaseScene extends Phaser.Scene {
     const k = this.keys;
     const use = Phaser.Input.Keyboard.JustDown(k.E);
     const close = Phaser.Input.Keyboard.JustDown(k.ESC);
+    const refuse = Phaser.Input.Keyboard.JustDown(k.R);
     if (this.panel.visible) {
       if (use || close) this.panel.setVisible(false);
+      else if (refuse) this.rejectAssigned();
       return; // the player stands still while reading
     }
     const dirX = Number(k.D.isDown || k.RIGHT.isDown) - Number(k.A.isDown || k.LEFT.isDown);
@@ -66,8 +75,9 @@ export class BaseScene extends Phaser.Scene {
       this.showPrompt('E: Assignment Terminal', TERMINAL.x, TERMINAL.y + TILE * 1.3);
       if (use) this.openTerminal();
     } else if (nearGate(this.player)) {
-      const mission = MISSIONS.find((m) => m.definition.id === this.board.assignedId);
-      const label = mission ? `E: Enter ${mission.definition.code}` : 'No assignment. Check the terminal.';
+      const mission = this.assigned();
+      const verb = this.board.suspended ? 'Return to' : 'Enter';
+      const label = mission ? `E: ${verb} ${mission.definition.code}` : 'No assignment. Check the terminal.';
       this.showPrompt(label, GATE.x, GATE.y - TILE);
       if (use && mission) this.enter(mission);
     } else {
@@ -75,27 +85,65 @@ export class BaseScene extends Phaser.Scene {
     }
   }
 
+  private assigned() {
+    return MISSIONS.find((m) => m.definition.id === this.board.assignedId);
+  }
+
   private showPrompt(text: string, x: number, y: number) {
     this.prompt.setText(text).setPosition(x, y).setVisible(true);
   }
 
-  private showPanel(text: string) {
-    this.panel.setText(`${text}\n\nE / Esc: close`).setVisible(true);
+  private showPanel(text: string, rejectStep: RejectStep = 'none') {
+    this.rejectStep = rejectStep;
+    this.panel.setText(`${text}\n\n${FOOTERS[rejectStep]}`).setVisible(true);
     this.prompt.setVisible(false);
+  }
+
+  /** Shows why a suspended mission changed, if it did. */
+  private reportSuspended(mission: (typeof MISSIONS)[number]): boolean {
+    const { board, notice } = checkSuspended(this.board, mission);
+    this.board = board;
+    if (notice) this.showPanel(notice);
+    return notice !== null;
   }
 
   private openTerminal() {
+    const current = this.assigned();
+    if (current && this.reportSuspended(current)) return;
     const pool = MISSIONS.map((m) => m.definition);
     const mission = assign(pool, this.board.assignedId, this.board.completedIds);
     this.board = { ...this.board, assignedId: mission?.id ?? null };
-    this.showPanel(describeAssignment(mission));
+    this.showPanel(
+      describeAssignment(mission, this.board.suspended !== null),
+      mission?.rejectable ? 'offer' : 'none',
+    );
+  }
+
+  private rejectAssigned() {
+    const mission = this.assigned();
+    if (this.rejectStep === 'none' || !mission) return;
+    const { id, code } = mission.definition;
+    const hadMap = this.board.suspended !== null;
+    if (hadMap && this.rejectStep === 'offer') {
+      this.showPanel(`Reject ${code}?\nIts saved map will be deleted.`, 'confirm');
+      return;
+    }
+    const pool = MISSIONS.map((m) => m.definition);
+    const board = reject(this.board, pool);
+    if (!board) return;
+    this.board = board;
+    const next = pool.find((m) => m.id === board.assignedId) ?? null;
+    const lines = [`Rejected ${code}.${hadMap ? ' Its saved map was deleted.' : ''}`];
+    if (next?.id === id) lines.push('It is the only mission available, so it was drawn again.');
+    this.showPanel(`${lines.join('\n')}\n\n${describeAssignment(next)}`);
   }
 
   private enter(mission: (typeof MISSIONS)[number]) {
+    if (this.reportSuspended(mission)) return;
     this.prompt.setVisible(false);
     this.scene.sleep();
-    startRun(mission, this.game, (result: MissionResult) => {
-      this.board = applyResult(this.board, mission.definition.id, result);
+    startRun(mission, this.game, this.board.suspended, (result, suspended) => {
+      this.board = applyResult(this.board, mission.definition.id, result, suspended);
       this.scene.wake();
       this.showPanel(describeResult(result));
     });

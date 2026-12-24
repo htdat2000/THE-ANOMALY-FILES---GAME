@@ -7,5 +7,6 @@
 - US-003: Walkable base map with wall collision (WASD and arrows).
 - US-004: Assignment terminal (E) shows the drawn mission; dummy mission m000.
 - US-005: Mission Gate enters the assigned mission; complete, die and fail return to base and update the board.
+- US-006: Exit and resume a mission with its map unchanged; reject from the terminal (R).
 ### Changed
 - GDD v0.6: replay and menu rules.

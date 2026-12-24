@@ -14,22 +14,28 @@ export const nearGate = (p: Point) => near(p, GATE);
 
 /**
  * Keeps the current assignment; otherwise draws one uncompleted mission with equal chance.
- * null when every mission is completed.
+ * `excludeId` is skipped unless it is the only one left. null when every mission is completed.
  */
 export function assign(
   pool: readonly MissionDefinition[],
   currentId: string | null,
   completedIds: readonly string[] = [],
   random: () => number = Math.random,
+  excludeId: string | null = null,
 ): MissionDefinition | null {
   const eligible = pool.filter((m) => !completedIds.includes(m.id));
-  return eligible.find((m) => m.id === currentId) ?? eligible[Math.floor(random() * eligible.length)] ?? null;
+  const current = eligible.find((m) => m.id === currentId);
+  if (current) return current;
+  const others = eligible.filter((m) => m.id !== excludeId);
+  const candidates = others.length ? others : eligible;
+  return candidates[Math.floor(random() * candidates.length)] ?? null;
 }
 
-export function describeAssignment(m: MissionDefinition | null): string {
+export function describeAssignment(m: MissionDefinition | null, suspended = false): string {
   if (!m) return 'All missions completed.';
   return [
     `${m.code}  ${m.name}`,
+    ...(suspended ? ['Status: Suspended'] : []),
     `Difficulty: ${m.difficulty}    Type: ${m.type}`,
     '',
     m.description,

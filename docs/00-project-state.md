@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 11 | **Updated:** 2026-12-23 | **By chat:** US-005 close | **Status:** Sprint 0
+**Revision:** 12 | **Updated:** 2026-12-24 | **By chat:** US-006 build | **Status:** Sprint 0
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -16,6 +16,7 @@ SPR-00 (from 2026-12-21, 1 week) | Goal: stack confirmed, contract final, empty 
 | US-003 | Walk around the base | Done | 3 | pulled in early; PO tried it |
 | US-004 | Interact, assignment terminal | Done | 3 | pulled in early; PO tried it |
 | US-005 | Enter dummy mission, complete or die | Done | 5 | pulled in early; PO tried it |
+| US-006 | Exit, resume, reject | In Review | 5 | pulled in early; PO to try |
 
 ## 3. Forecast
 Unknown until 2-3 sprints give a real velocity.
@@ -33,7 +34,7 @@ Unknown until 2-3 sprints give a real velocity.
 ## 5. Contracts and conventions
 Mission contract: v1 in missions/CONTRACT.md + src/core/mission.ts (accepted). All saving goes through one module.
 ### Code map
-src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assignment.ts: draw, terminal, gate; run.ts: mission visit, results); src/scenes/ Phaser views; tests/; missions/ one folder per mission.
+src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assignment.ts: draw, terminal, gate; run.ts: mission visit, results, suspend, reject); src/scenes/ Phaser views; tests/; missions/ one folder per mission.
 
 ## 6. Open questions, blockers, risks
 | # | Item | Owner | Needed by | Affects |
@@ -43,12 +44,14 @@ src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assign
 | 3 | Mission 001 idea | PO | US-010 | mission |
 
 ## 7. Next up
-1. US-006 (exit, resume, reject)
+1. US-006: PO tries it, commit, close
+2. US-007 (save system)
 
 ## 8. Not verified (needs human)
-Nothing pending.
+- US-006: PO playtest in the browser; full `npm test` in the repo; commit.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-24 | US-006 build | Exit, resume, reject; typecheck, 16 tests (run, assignment), build, headless playthrough in scratch copy; In Review
 - 2026-12-23 | US-005 close | PO: it works; Done once committed
 - 2026-12-23 | US-005 build | Gate, run.ts, m000 view; typecheck, 4 new tests, build, headless playthrough in scratch copy; In Review
 - 2026-12-23 | US-004 close | PO: panel works on E; Done once committed
