@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 12 | **Updated:** 2026-12-24 | **By chat:** US-006 build | **Status:** Sprint 0
+**Revision:** 13 | **Updated:** 2026-12-24 | **By chat:** US-006 close | **Status:** Sprint 0
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -16,7 +16,7 @@ SPR-00 (from 2026-12-21, 1 week) | Goal: stack confirmed, contract final, empty 
 | US-003 | Walk around the base | Done | 3 | pulled in early; PO tried it |
 | US-004 | Interact, assignment terminal | Done | 3 | pulled in early; PO tried it |
 | US-005 | Enter dummy mission, complete or die | Done | 5 | pulled in early; PO tried it |
-| US-006 | Exit, resume, reject | In Review | 5 | pulled in early; PO to try |
+| US-006 | Exit, resume, reject | Done | 5 | pulled in early; PO tried it |
 
 ## 3. Forecast
 Unknown until 2-3 sprints give a real velocity.
@@ -44,13 +44,13 @@ src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assign
 | 3 | Mission 001 idea | PO | US-010 | mission |
 
 ## 7. Next up
-1. US-006: PO tries it, commit, close
-2. US-007 (save system)
+1. US-007 (save system with export and import)
 
 ## 8. Not verified (needs human)
-- US-006: PO playtest in the browser; full `npm test` in the repo; commit.
+Nothing pending.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-24 | US-006 close | PO: it works; Done once committed
 - 2026-12-24 | US-006 build | Exit, resume, reject; typecheck, 16 tests (run, assignment), build, headless playthrough in scratch copy; In Review
 - 2026-12-23 | US-005 close | PO: it works; Done once committed
 - 2026-12-23 | US-005 build | Gate, run.ts, m000 view; typecheck, 4 new tests, build, headless playthrough in scratch copy; In Review
