@@ -2,12 +2,14 @@
 import { assign } from './assignment';
 import type { MissionDefinition, MissionInstance, MissionModule, MissionResult, Snapshot } from './mission';
 
-/** What core keeps for an exited mission. Not saved to the browser until US-007. */
+/** What core keeps for an unfinished run. */
 export interface Suspended {
   snapshot: Snapshot;
   objectiveIds: readonly string[];
-  /** Time of the exit, ms. */
+  /** Time of the snapshot, ms. */
   since: number;
+  /** Set on autosaves made during a visit: a reload resumes inside the mission. */
+  inside?: boolean;
 }
 
 export interface Board {
@@ -64,7 +66,8 @@ export function checkSuspended<S>(
       notice: `${code} changed in an update. Its map starts fresh, with no penalty.`,
     };
   }
-  const reason = mission.failureWhileAway?.(suspended.snapshot, now - suspended.since);
+  // A player whose tab closed mid-visit was never away.
+  const reason = suspended.inside ? null : mission.failureWhileAway?.(suspended.snapshot, now - suspended.since);
   if (!reason) return { board, notice: null };
   const result: MissionResult = { kind: 'failed', reason };
   return { board: applyResult(board, id, result), notice: describeResult(result) };
@@ -80,43 +83,53 @@ export function describeResult(result: MissionResult): string {
 }
 
 /**
- * Starts a visit, resuming `resume` if given. `onEnd` is called once, with the first accepted
- * result, after the mission is destroyed. SP, items, clues and saving arrive in US-007 to US-009.
+ * Starts a visit, resuming `resume` if given. `onSave` receives each autosave. `onEnd` is called
+ * once, with the first accepted result, after the mission is destroyed. SP, items and clues
+ * arrive in US-008 and US-009.
  */
 export function startRun<S>(
   mission: MissionModule<S>,
   surface: S,
   resume: Suspended | null,
   onEnd: (result: MissionResult, suspended: Suspended | null) => void,
+  onSave: (progress: Suspended) => void = () => {},
 ): void {
   const { objectives, exitAllowed, version } = mission.definition;
   const done = new Set<string>(resume?.objectiveIds);
   let ended = false;
   let instance: MissionInstance | null = null;
+  // Copied through JSON so nothing stays shared with the mission.
+  const capture = (): Suspended => ({
+    snapshot: { missionVersion: version, state: JSON.parse(JSON.stringify(instance!.saveState())) },
+    objectiveIds: [...done],
+    since: Date.now(),
+  });
+  const autosave = () => {
+    if (instance && !ended) onSave({ ...capture(), inside: true });
+  };
   instance = mission.create(
     surface,
     { runType: 'normal', carried: [], ownedItemIds: [], snapshot: resume?.snapshot ?? null },
     {
       addClue() {},
-      completeObjective: (id) => void done.add(id),
+      completeObjective: (id) => {
+        done.add(id);
+        autosave();
+      },
       collectTakeHome() {},
       consumeItem: () => false,
-      requestAutosave() {},
+      requestAutosave: autosave,
       finish(result) {
         const unmet = objectives.some((o) => o.required && !done.has(o.id));
         if (ended || (result.kind === 'completed' && unmet)) return;
         if (result.kind === 'exited' && (!exitAllowed || !instance)) return;
         ended = true;
-        let suspended: Suspended | null = null;
-        if (result.kind === 'exited') {
-          // Copied through JSON so nothing stays shared with the destroyed mission.
-          const state = JSON.parse(JSON.stringify(instance!.saveState()));
-          suspended = { snapshot: { missionVersion: version, state }, objectiveIds: [...done], since: Date.now() };
-        }
+        const suspended = result.kind === 'exited' ? capture() : null;
         instance?.destroy();
         onEnd(result, suspended);
       },
     },
   );
   instance.start();
+  autosave(); // entry
 }

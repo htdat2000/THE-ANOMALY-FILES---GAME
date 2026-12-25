@@ -1,18 +1,22 @@
 import * as Phaser from 'phaser';
 import { trainingRoom } from '../../missions/m000';
-import { GATE, TERMINAL, assign, describeAssignment, nearGate, nearTerminal } from '../core/assignment';
+import { DESK, GATE, TERMINAL, assign, describeAssignment, nearDesk, nearGate, nearTerminal } from '../core/assignment';
 import { COLS, PLAYER_HALF, ROOMS, ROWS, SPAWN, TILE, isWall, move } from '../core/base';
-import { EMPTY_BOARD, applyResult, checkSuspended, describeResult, reject, startRun } from '../core/run';
+import { applyResult, checkSuspended, describeResult, reject, startRun, type Board } from '../core/run';
+import { browserStore, loadSave, parseSave, reconcile, serializeSave, writeSave, type SaveData } from '../core/save';
+import { downloadText, pickText } from './save-file';
 
-type KeyName = 'W' | 'A' | 'S' | 'D' | 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'E' | 'R' | 'ESC';
-/** What R does in the open panel. */
-type RejectStep = 'none' | 'offer' | 'confirm';
+type KeyName = 'W' | 'A' | 'S' | 'D' | 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'E' | 'R' | 'F' | 'X' | 'I' | 'ESC';
+/** Which extra keys the open panel accepts. */
+type PanelMode = 'none' | 'offer' | 'confirm' | 'desk' | 'import';
 
 const MISSIONS = [trainingRoom];
-const FOOTERS: Record<RejectStep, string> = {
+const FOOTERS: Record<PanelMode, string> = {
   none: 'E / Esc: close',
   offer: 'R: reject    E / Esc: close',
   confirm: 'R: confirm reject    E / Esc: keep it',
+  desk: 'F: save now    X: export    I: import    E / Esc: close',
+  import: 'I: replace my progress    E / Esc: cancel',
 };
 
 export class BaseScene extends Phaser.Scene {
@@ -20,8 +24,12 @@ export class BaseScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Rectangle;
   private prompt!: Phaser.GameObjects.Text;
   private panel!: Phaser.GameObjects.Text;
-  private board = EMPTY_BOARD; // not saved until US-007
-  private rejectStep: RejectStep = 'none';
+  private readonly store = browserStore();
+  private data_!: SaveData;
+  private saveFailed = false;
+  private mode: PanelMode = 'none';
+  private incoming: SaveData | null = null;
+  private resumePending = false;
 
   constructor() {
     super('base');
@@ -43,27 +51,48 @@ export class BaseScene extends Phaser.Scene {
     }
     this.add.rectangle(TERMINAL.x, TERMINAL.y, TILE, TILE * 0.7, 0x2f6f62);
     this.add.rectangle(GATE.x, GATE.y, TILE * 2, TILE * 0.7, 0x5b4a8a);
+    this.add.rectangle(DESK.x, DESK.y, TILE * 1.4, TILE * 0.7, 0x6b4f35);
     this.player = this.add.rectangle(SPAWN.x, SPAWN.y, PLAYER_HALF * 2, PLAYER_HALF * 2, 0xd9a441);
     const style = { fontFamily: 'monospace', fontSize: '16px', color: '#d7f5e8', backgroundColor: '#101418' };
     this.prompt = this.add.text(0, 0, '', { ...style, padding: { x: 6, y: 4 } }).setOrigin(0.5).setVisible(false);
     this.panel = this.add
       .text(480, 270, '', { ...style, padding: { x: 24, y: 20 }, wordWrap: { width: 500 } })
       .setOrigin(0.5)
+      .setDepth(1)
       .setVisible(false);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,R,ESC') as typeof this.keys;
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,R,F,X,I,ESC') as typeof this.keys;
     // Keys released while asleep would otherwise stay held.
     this.events.on(Phaser.Scenes.Events.WAKE, () => this.input.keyboard!.resetKeys());
+
+    const { data, problem } = loadSave(this.store);
+    this.adopt(data);
+    if (problem) this.showPanel(problem);
   }
 
   update(_time: number, deltaMs: number) {
     const k = this.keys;
-    const use = Phaser.Input.Keyboard.JustDown(k.E);
-    const close = Phaser.Input.Keyboard.JustDown(k.ESC);
-    const refuse = Phaser.Input.Keyboard.JustDown(k.R);
+    const { JustDown } = Phaser.Input.Keyboard;
+    const use = JustDown(k.E);
+    const close = JustDown(k.ESC);
+    const refuse = JustDown(k.R);
+    const save = JustDown(k.F);
+    const exportKey = JustDown(k.X);
+    const importKey = JustDown(k.I);
     if (this.panel.visible) {
       if (use || close) this.panel.setVisible(false);
       else if (refuse) this.rejectAssigned();
+      else if (this.mode === 'desk' && save) this.manualSave();
+      else if (this.mode === 'desk' && exportKey) this.exportSave();
+      else if (this.mode === 'desk' && importKey) this.chooseImport();
+      else if (this.mode === 'import' && importKey) this.applyImport();
       return; // the player stands still while reading
+    }
+    if (this.resumePending) {
+      // The tab closed mid-mission: go straight back in.
+      this.resumePending = false;
+      const mission = this.assigned();
+      if (mission) this.enter(mission);
+      return;
     }
     const dirX = Number(k.D.isDown || k.RIGHT.isDown) - Number(k.A.isDown || k.LEFT.isDown);
     const dirY = Number(k.S.isDown || k.DOWN.isDown) - Number(k.W.isDown || k.UP.isDown);
@@ -80,9 +109,57 @@ export class BaseScene extends Phaser.Scene {
       const label = mission ? `E: ${verb} ${mission.definition.code}` : 'No assignment. Check the terminal.';
       this.showPrompt(label, GATE.x, GATE.y - TILE);
       if (use && mission) this.enter(mission);
+    } else if (nearDesk(this.player)) {
+      this.showPrompt('E: Desk (save)', DESK.x + TILE, DESK.y - TILE);
+      if (use) this.showPanel('Your progress saves automatically.', 'desk');
     } else {
       this.prompt.setVisible(false);
     }
+  }
+
+  private get board() {
+    return this.data_.board;
+  }
+
+  /** Every board change goes through here, so it is always saved. */
+  private setBoard(board: Board) {
+    this.data_ = { ...this.data_, board, savedAt: Date.now() };
+    const ok = writeSave(this.store, this.data_);
+    if (!ok && !this.saveFailed) console.warn('Autosave failed');
+    this.saveFailed = !ok;
+  }
+
+  private adopt(data: SaveData) {
+    this.data_ = data;
+    this.setBoard(reconcile(data.board, MISSIONS.map((m) => m.definition.id)));
+    this.resumePending = this.board.suspended?.inside === true;
+  }
+
+  private manualSave() {
+    this.setBoard(this.board);
+    this.showPanel(this.saveFailed ? 'Save FAILED. Export a file to keep your progress.' : 'Saved.', 'desk');
+  }
+
+  private exportSave() {
+    const day = new Date().toISOString().slice(0, 10);
+    downloadText(`anomaly-files-save-${day}.json`, serializeSave(this.data_));
+    this.showPanel('Save file downloaded.', 'desk');
+  }
+
+  private chooseImport() {
+    pickText((text) => {
+      this.incoming = parseSave(text);
+      if (!this.incoming) return this.showPanel('That file is not a save this version can read.', 'desk');
+      const when = new Date(this.incoming.savedAt).toLocaleString();
+      this.showPanel(`Load the save from ${when}?\nYour current progress will be replaced.`, 'import');
+    });
+  }
+
+  private applyImport() {
+    if (!this.incoming) return;
+    this.adopt(this.incoming);
+    this.incoming = null;
+    this.showPanel('Save loaded.');
   }
 
   private assigned() {
@@ -93,17 +170,19 @@ export class BaseScene extends Phaser.Scene {
     this.prompt.setText(text).setPosition(x, y).setVisible(true);
   }
 
-  private showPanel(text: string, rejectStep: RejectStep = 'none') {
-    this.rejectStep = rejectStep;
-    this.panel.setText(`${text}\n\n${FOOTERS[rejectStep]}`).setVisible(true);
+  private showPanel(text: string, mode: PanelMode = 'none') {
+    this.mode = mode;
+    this.panel.setText(`${text}\n\n${FOOTERS[mode]}`).setVisible(true);
     this.prompt.setVisible(false);
   }
 
   /** Shows why a suspended mission changed, if it did. */
   private reportSuspended(mission: (typeof MISSIONS)[number]): boolean {
     const { board, notice } = checkSuspended(this.board, mission);
-    this.board = board;
-    if (notice) this.showPanel(notice);
+    if (notice) {
+      this.setBoard(board);
+      this.showPanel(notice);
+    }
     return notice !== null;
   }
 
@@ -112,7 +191,7 @@ export class BaseScene extends Phaser.Scene {
     if (current && this.reportSuspended(current)) return;
     const pool = MISSIONS.map((m) => m.definition);
     const mission = assign(pool, this.board.assignedId, this.board.completedIds);
-    this.board = { ...this.board, assignedId: mission?.id ?? null };
+    this.setBoard({ ...this.board, assignedId: mission?.id ?? null });
     this.showPanel(
       describeAssignment(mission, this.board.suspended !== null),
       mission?.rejectable ? 'offer' : 'none',
@@ -121,17 +200,17 @@ export class BaseScene extends Phaser.Scene {
 
   private rejectAssigned() {
     const mission = this.assigned();
-    if (this.rejectStep === 'none' || !mission) return;
+    if ((this.mode !== 'offer' && this.mode !== 'confirm') || !mission) return;
     const { id, code } = mission.definition;
     const hadMap = this.board.suspended !== null;
-    if (hadMap && this.rejectStep === 'offer') {
+    if (hadMap && this.mode === 'offer') {
       this.showPanel(`Reject ${code}?\nIts saved map will be deleted.`, 'confirm');
       return;
     }
     const pool = MISSIONS.map((m) => m.definition);
     const board = reject(this.board, pool);
     if (!board) return;
-    this.board = board;
+    this.setBoard(board);
     const next = pool.find((m) => m.id === board.assignedId) ?? null;
     const lines = [`Rejected ${code}.${hadMap ? ' Its saved map was deleted.' : ''}`];
     if (next?.id === id) lines.push('It is the only mission available, so it was drawn again.');
@@ -142,10 +221,16 @@ export class BaseScene extends Phaser.Scene {
     if (this.reportSuspended(mission)) return;
     this.prompt.setVisible(false);
     this.scene.sleep();
-    startRun(mission, this.game, this.board.suspended, (result, suspended) => {
-      this.board = applyResult(this.board, mission.definition.id, result, suspended);
-      this.scene.wake();
-      this.showPanel(describeResult(result));
-    });
+    startRun(
+      mission,
+      this.game,
+      this.board.suspended,
+      (result, suspended) => {
+        this.setBoard(applyResult(this.board, mission.definition.id, result, suspended));
+        this.scene.wake();
+        this.showPanel(describeResult(result));
+      },
+      (suspended) => this.setBoard({ ...this.board, suspended }),
+    );
   }
 }

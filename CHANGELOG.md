@@ -8,5 +8,6 @@
 - US-004: Assignment terminal (E) shows the drawn mission; dummy mission m000.
 - US-005: Mission Gate enters the assigned mission; complete, die and fail return to base and update the board.
 - US-006: Exit and resume a mission with its map unchanged; reject from the terminal (R).
+- US-007: Autosave in the browser, including mid-mission; desk in Personal Quarters to save, export and import.
 ### Changed
 - GDD v0.6: replay and menu rules.

@@ -5,12 +5,15 @@ import type { MissionDefinition } from './mission';
 export const TERMINAL = { x: 13.5 * TILE, y: 3.5 * TILE };
 /** Mission Gate in the Transition Chamber. */
 export const GATE = { x: 16 * TILE, y: 15.5 * TILE };
+/** Desk in Personal Quarters: manual save, export, import. */
+export const DESK = { x: 3 * TILE, y: 14.5 * TILE };
 const REACH = 1.5 * TILE;
 
 type Point = { x: number; y: number };
 const near = (p: Point, target: Point) => Math.hypot(p.x - target.x, p.y - target.y) <= REACH;
 export const nearTerminal = (p: Point) => near(p, TERMINAL);
 export const nearGate = (p: Point) => near(p, GATE);
+export const nearDesk = (p: Point) => near(p, DESK);
 
 /**
  * Keeps the current assignment; otherwise draws one uncompleted mission with equal chance.

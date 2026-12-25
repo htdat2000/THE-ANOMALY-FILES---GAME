@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 13 | **Updated:** 2026-12-24 | **By chat:** US-006 close | **Status:** Sprint 0
+**Revision:** 14 | **Updated:** 2026-12-25 | **By chat:** US-007 build | **Status:** Sprint 0
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -17,6 +17,7 @@ SPR-00 (from 2026-12-21, 1 week) | Goal: stack confirmed, contract final, empty 
 | US-004 | Interact, assignment terminal | Done | 3 | pulled in early; PO tried it |
 | US-005 | Enter dummy mission, complete or die | Done | 5 | pulled in early; PO tried it |
 | US-006 | Exit, resume, reject | Done | 5 | pulled in early; PO tried it |
+| US-007 | Save system, export/import | In Review | 5 | pulled in early; needs PO play test |
 
 ## 3. Forecast
 Unknown until 2-3 sprints give a real velocity.
@@ -32,9 +33,9 @@ Unknown until 2-3 sprints give a real velocity.
 | 2026-12-21 | Browser save now, online later | simplicity | GDD 11.2 |
 
 ## 5. Contracts and conventions
-Mission contract: v1 in missions/CONTRACT.md + src/core/mission.ts (accepted). All saving goes through one module.
+Mission contract: v1 in missions/CONTRACT.md + src/core/mission.ts (accepted). All saving goes through src/core/save.ts (save version 1; key `anomaly-files.save`). Bump SAVE_VERSION and migrate when US-008/009 add fields: old versions are not read.
 ### Code map
-src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assignment.ts: draw, terminal, gate; run.ts: mission visit, results, suspend, reject); src/scenes/ Phaser views; tests/; missions/ one folder per mission.
+src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assignment.ts: draw, terminal, gate; run.ts: mission visit, results, suspend, autosave, reject; save.ts: load, write, validate); src/scenes/ Phaser views; tests/; missions/ one folder per mission.
 
 ## 6. Open questions, blockers, risks
 | # | Item | Owner | Needed by | Affects |
@@ -44,12 +45,13 @@ src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assign
 | 3 | Mission 001 idea | PO | US-010 | mission |
 
 ## 7. Next up
-1. US-007 (save system with export and import)
+1. PO play test of US-007, then US-008 (inventory, weight, shop)
 
 ## 8. Not verified (needs human)
-Nothing pending.
+US-007 in a real browser: reload, reload mid-mission, export, import.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-25 | US-007 build | Save/export/import, mid-mission autosave; typecheck, 18 tests (run, save), build passed; browser not run; In Review
 - 2026-12-24 | US-006 close | PO: it works; Done once committed
 - 2026-12-24 | US-006 build | Exit, resume, reject; typecheck, 16 tests (run, assignment), build, headless playthrough in scratch copy; In Review
 - 2026-12-23 | US-005 close | PO: it works; Done once committed
