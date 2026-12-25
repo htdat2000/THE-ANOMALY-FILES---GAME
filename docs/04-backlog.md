@@ -1,6 +1,6 @@
 # anomaly-files: Product Backlog
 
-**Revision:** 12 | **Updated:** 2026-12-25
+**Revision:** 13 | **Updated:** 2026-12-25
 
 ## Definition of Ready
 Value + acceptance criteria; dependencies unblocked; designs/contracts available; 5 points or less; open questions answered (or a spike first).
@@ -59,7 +59,7 @@ As a player or developer, I want this so that the core game works.
 
 ### US-007 (EP-03) Save system with export and import
 As a player or developer, I want this so that the core game works.
-**Priority:** Must | **Points:** 5 | **Status:** In Review | **Sprint:** SPR-00 | **Depends on:** US-006
+**Priority:** Must | **Points:** 5 | **Status:** Done | **Sprint:** SPR-00 | **Depends on:** US-006
 **Acceptance criteria**
 - Given the previous stories are done, when this is finished, then progress survives a reload and can be restored from a file.
 
