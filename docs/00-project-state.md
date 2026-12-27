@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 17 | **Updated:** 2026-12-26 | **By chat:** US-008 build | **Status:** Sprint 0
+**Revision:** 18 | **Updated:** 2026-12-27 | **By chat:** US-008 close | **Status:** Sprint 0
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -18,7 +18,7 @@ SPR-00 (from 2026-12-21, 1 week) | Goal: stack confirmed, contract final, empty 
 | US-005 | Enter dummy mission, complete or die | Done | 5 | pulled in early; PO tried it |
 | US-006 | Exit, resume, reject | Done | 5 | pulled in early; PO tried it |
 | US-007 | Save system, export/import | Done | 5 | pulled in early; PO tried it |
-| US-008 | Inventory, weight, shop | In Review | 5 | pulled in early; values (Proposed) |
+| US-008 | Inventory, weight, shop | Done | 5 | pulled in early; PO accepted |
 
 ## 3. Forecast
 Unknown until 2-3 sprints give a real velocity.
@@ -43,16 +43,17 @@ src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assign
 |---|---|---|---|---|
 | 1 | Review GDD items marked (Proposed) | PO | SPR-01 | core rules |
 | 2 | Own view per mission raises cost | PO | mission 002 | schedule |
-| 4 | Confirm proposed economy values (GDD 7.1) | PO | US-008 close | balance |
+| 4 | Confirm proposed economy values (GDD 7.1) | PO | US-012 | balance |
 | 3 | Mission 001 idea | PO | US-010 | mission |
 
 ## 7. Next up
-1. PO tries US-008, then US-009 (clue journal, database)
+1. US-009 (clue journal, anomaly database)
 
 ## 8. Not verified (needs human)
-US-008: browser play; full existing test suite and typecheck in the real repo.
+Nothing pending.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-27 | US-008 close | PO: done; Done once committed
 - 2026-12-27 | US-008 changes | PO: works; added owned-only storage and item details panel; In Review
 - 2026-12-26 | US-008 build | Inventory, shop, SP, save v2; typecheck, 10 tests, build in a partial scratch copy; browser not run; In Review
 - 2026-12-25 | US-007 close | PO: save works; Done once committed

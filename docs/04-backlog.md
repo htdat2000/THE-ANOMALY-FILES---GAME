@@ -1,6 +1,6 @@
 # anomaly-files: Product Backlog
 
-**Revision:** 14 | **Updated:** 2026-12-26
+**Revision:** 15 | **Updated:** 2026-12-27
 
 ## Definition of Ready
 Value + acceptance criteria; dependencies unblocked; designs/contracts available; 5 points or less; open questions answered (or a spike first).
@@ -65,7 +65,7 @@ As a player or developer, I want this so that the core game works.
 
 ### US-008 (EP-03) Inventory, weight and shop
 As a player or developer, I want this so that the core game works.
-**Priority:** Must | **Points:** 5 | **Status:** In Review | **Sprint:** SPR-00 | **Depends on:** US-007
+**Priority:** Must | **Points:** 5 | **Status:** Done | **Sprint:** SPR-00 | **Depends on:** US-007
 **Acceptance criteria**
 - Given the previous stories are done, when this is finished, then buying, carrying and losing items on death follow the GDD.
 
