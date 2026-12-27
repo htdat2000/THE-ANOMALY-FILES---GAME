@@ -2,28 +2,27 @@ import * as Phaser from 'phaser';
 import { trainingRoom } from '../../missions/m000';
 import { DESK, GATE, TERMINAL, assign, describeAssignment, nearDesk, nearGate, nearTerminal } from '../core/assignment';
 import { COLS, PLAYER_HALF, ROOMS, ROWS, SPAWN, TILE, isWall, move } from '../core/base';
-import { CAPACITY, ITEMS, buy, count, forSale, settle, stow, take, weight, type Change, type Player } from '../core/inventory';
+import { CAPACITY, buy, count, forSale, inStorage, settle, stow, take, weight, type Change, type Item, type Player } from '../core/inventory';
 import { applyResult, checkSuspended, describeResult, reject, startRun, type Board } from '../core/run';
 import { browserStore, loadSave, parseSave, reconcile, serializeSave, writeSave, type SaveData } from '../core/save';
 import { SHOP, STORAGE, nearShop, nearStorage } from '../core/supply';
+import { ItemPanel, type ItemView } from './item-panel';
 import { downloadText, pickText } from './save-file';
 
 type KeyName =
   | 'W' | 'A' | 'S' | 'D' | 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'E' | 'R' | 'F' | 'X' | 'I' | 'ESC'
-  | 'ONE' | 'TWO' | 'THREE' | 'FOUR' | 'SHIFT';
+  | 'ENTER' | 'SPACE' | 'Q';
 /** Which extra keys the open panel accepts. */
-type PanelMode = 'none' | 'offer' | 'confirm' | 'desk' | 'import' | 'shop' | 'storage';
+type PanelMode = 'none' | 'offer' | 'confirm' | 'desk' | 'import';
 
 const MISSIONS = [trainingRoom];
-const NUMBERS = ['ONE', 'TWO', 'THREE', 'FOUR'] as const;
+const reason = (c: Change) => (c.ok ? '' : c.reason);
 const FOOTERS: Record<PanelMode, string> = {
   none: 'E / Esc: close',
   offer: 'R: reject    E / Esc: close',
   confirm: 'R: confirm reject    E / Esc: keep it',
   desk: 'F: save now    X: export    I: import    E / Esc: close',
   import: 'I: replace my progress    E / Esc: cancel',
-  shop: 'Number: buy    E / Esc: close',
-  storage: 'Number: carry    Shift+Number: put back    E / Esc: close',
 };
 
 export class BaseScene extends Phaser.Scene {
@@ -34,6 +33,9 @@ export class BaseScene extends Phaser.Scene {
   private hud!: Phaser.GameObjects.Text;
   private readonly store = browserStore();
   private data_!: SaveData;
+  private items!: ItemPanel;
+  private station: 'shop' | 'storage' = 'shop';
+  private selected = 0;
   private saveFailed = false;
   private mode: PanelMode = 'none';
   private incoming: SaveData | null = null;
@@ -72,8 +74,9 @@ export class BaseScene extends Phaser.Scene {
       .setDepth(1)
       .setVisible(false);
     this.keys = this.input.keyboard!.addKeys(
-      'W,A,S,D,UP,DOWN,LEFT,RIGHT,E,R,F,X,I,ESC,ONE,TWO,THREE,FOUR,SHIFT',
+      'W,A,S,D,UP,DOWN,LEFT,RIGHT,E,R,F,X,I,ESC,ENTER,SPACE,Q',
     ) as typeof this.keys;
+    this.items = new ItemPanel(this);
     // Keys released while asleep would otherwise stay held.
     this.events.on(Phaser.Scenes.Events.WAKE, () => this.input.keyboard!.resetKeys());
 
@@ -91,8 +94,19 @@ export class BaseScene extends Phaser.Scene {
     const save = JustDown(k.F);
     const exportKey = JustDown(k.X);
     const importKey = JustDown(k.I);
-    // map, not find: every key's press must be consumed.
-    const number = NUMBERS.map((n) => JustDown(k[n])).indexOf(true);
+    // Read every frame so an old press is not acted on later.
+    const up = [JustDown(k.W), JustDown(k.UP)].includes(true);
+    const down = [JustDown(k.S), JustDown(k.DOWN)].includes(true);
+    const act = [JustDown(k.ENTER), JustDown(k.SPACE)].includes(true);
+    const back = JustDown(k.Q);
+    if (this.items.visible) {
+      if (use || close) this.items.close();
+      else if (up) this.select(this.selected - 1);
+      else if (down) this.select(this.selected + 1);
+      else if (act) this.buyOrCarry();
+      else if (back) this.putBack();
+      return;
+    }
     if (this.panel.visible) {
       if (use || close) this.panel.setVisible(false);
       else if (refuse) this.rejectAssigned();
@@ -100,7 +114,6 @@ export class BaseScene extends Phaser.Scene {
       else if (this.mode === 'desk' && exportKey) this.exportSave();
       else if (this.mode === 'desk' && importKey) this.chooseImport();
       else if (this.mode === 'import' && importKey) this.applyImport();
-      else if (number >= 0) this.pickItem(number, k.SHIFT.isDown);
       return; // the player stands still while reading
     }
     if (this.resumePending) {
@@ -130,10 +143,10 @@ export class BaseScene extends Phaser.Scene {
       if (use) this.showPanel('Your progress saves automatically.', 'desk');
     } else if (nearShop(this.player)) {
       this.showPrompt('E: Supply Department', SHOP.x, SHOP.y + TILE * 1.3);
-      if (use) this.showShop();
+      if (use) this.openItems('shop');
     } else if (nearStorage(this.player)) {
       this.showPrompt('E: Equipment Storage', STORAGE.x, STORAGE.y + TILE * 1.3);
-      if (use) this.showStorage();
+      if (use) this.openItems('storage');
     } else {
       this.prompt.setVisible(false);
     }
@@ -158,37 +171,81 @@ export class BaseScene extends Phaser.Scene {
     this.resumePending = this.board.suspended?.inside === true;
   }
 
-  private showShop(message = '') {
-    const { player } = this.data_;
-    const rows = forSale(player).map((i, n) => {
-      const owned = count(player.storage, i.id) + count(player.carried, i.id);
-      return `${n + 1}  ${i.name.padEnd(16)} ${String(i.price).padStart(3)} SP   wt ${i.weight}   owned ${owned}`;
-    });
-    this.showPanel([`Supply Department    SP ${player.sp}`, '', ...rows, '', message].join('\n'), 'shop');
+  private openItems(station: 'shop' | 'storage') {
+    this.station = station;
+    this.selected = 0;
+    this.prompt.setVisible(false);
+    this.showItems();
   }
 
-  private showStorage(message = '') {
+  private listed(): Item[] {
+    return this.station === 'shop' ? forSale(this.data_.player) : inStorage(this.data_.player);
+  }
+
+  private select(index: number) {
+    const length = this.listed().length;
+    if (!length) return;
+    this.selected = (index + length) % length;
+    this.showItems();
+  }
+
+  private buyOrCarry() {
+    const item = this.listed()[this.selected];
+    if (!item) return;
+    const shop = this.station === 'shop';
+    const result = shop ? buy(this.data_.player, item.id) : take(this.data_.player, item.id);
+    this.showItems(this.apply(result, shop ? `Bought ${item.name}. It is in storage.` : `Carrying ${item.name}.`));
+  }
+
+  private putBack() {
+    const item = this.listed()[this.selected];
+    if (!item || this.station !== 'storage') return;
+    this.showItems(this.apply(stow(this.data_.player, item.id), `Stored ${item.name}.`));
+  }
+
+  private showItems(message = '') {
     const { player } = this.data_;
-    const rows = ITEMS.map(
-      (i, n) =>
-        `${n + 1}  ${i.name.padEnd(16)} wt ${i.weight}   storage ${count(player.storage, i.id)}   carried ${count(player.carried, i.id)}`,
-    );
+    const shop = this.station === 'shop';
+    const list = this.listed();
+    this.selected = Math.max(0, Math.min(this.selected, list.length - 1));
+    const item = list[this.selected];
+    const stored = item ? count(player.storage, item.id) : 0;
+    const carried = item ? count(player.carried, item.id) : 0;
     const load = weight(player.carried);
-    const head = `Equipment Storage    Carried ${load}/${CAPACITY} (${CAPACITY - load} free)`;
-    this.showPanel([head, '', ...rows, '', message].join('\n'), 'storage');
-  }
-
-  private pickItem(index: number, back: boolean) {
-    const { player } = this.data_;
-    if (this.mode === 'shop') {
-      const item = forSale(player)[index];
-      if (item) this.showShop(this.apply(buy(player, item.id), `Bought ${item.name}. It is in storage.`));
-    } else if (this.mode === 'storage') {
-      const item = ITEMS[index];
-      if (!item) return;
-      const result = back ? stow(player, item.id) : take(player, item.id);
-      this.showStorage(this.apply(result, `${back ? 'Stored' : 'Carrying'} ${item.name}.`));
-    }
+    const view: ItemView = {
+      title: shop ? 'Supply Department' : 'Equipment Storage',
+      status: shop ? `SP ${player.sp}` : `Carried weight ${load}/${CAPACITY}`,
+      rows: list.map((i) => ({
+        name: i.name,
+        note: shop ? `${i.price} SP` : `stored ${count(player.storage, i.id)} · carried ${count(player.carried, i.id)}`,
+      })),
+      selected: this.selected,
+      empty: 'Nothing here yet.\nBuy equipment from the Supply Department.',
+      detail: item && {
+        name: item.name,
+        category: item.category,
+        description: item.description,
+        effect: item.effect,
+        facts: [
+          `Weight ${item.weight}    Price ${item.price} SP`,
+          item.stack > 1 ? `Used up on use. Hold up to ${item.stack}.` : 'Permanent. Lost if you die carrying it.',
+          `You have: ${stored} stored, ${carried} carried`,
+        ],
+      },
+      actions: !item
+        ? []
+        : shop
+          ? [{ label: 'Buy (Enter)', enabled: buy(player, item.id).ok, run: () => this.buyOrCarry() }]
+          : [
+              { label: 'Carry (Enter)', enabled: take(player, item.id).ok, run: () => this.buyOrCarry() },
+              { label: 'Put back (Q)', enabled: carried > 0, run: () => this.putBack() },
+            ],
+      // Say why the main action is unavailable.
+      message: message || (item ? reason(shop ? buy(player, item.id) : take(player, item.id)) : ''),
+      select: (i) => this.select(i),
+      close: () => this.items.close(),
+    };
+    this.items.show(view);
   }
 
   private apply(result: Change, done: string): string {

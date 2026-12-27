@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 16 | **Updated:** 2026-12-26 | **By chat:** US-008 build | **Status:** Sprint 0
+**Revision:** 17 | **Updated:** 2026-12-26 | **By chat:** US-008 build | **Status:** Sprint 0
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -53,6 +53,7 @@ src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assign
 US-008: browser play; full existing test suite and typecheck in the real repo.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-27 | US-008 changes | PO: works; added owned-only storage and item details panel; In Review
 - 2026-12-26 | US-008 build | Inventory, shop, SP, save v2; typecheck, 10 tests, build in a partial scratch copy; browser not run; In Review
 - 2026-12-25 | US-007 close | PO: save works; Done once committed
 - 2026-12-25 | US-007 build | Save/export/import, mid-mission autosave; typecheck, 18 tests (run, save), build passed; browser not run; In Review

@@ -7,6 +7,11 @@ export const START_SP = 100;
 export interface Item {
   id: string;
   name: string;
+  category: 'Tools' | 'Consumables' | 'Investigation Equipment' | 'Special Items';
+  /** What it is. */
+  description: string;
+  /** What it lets the player do. */
+  effect: string;
   weight: number;
   price: number;
   /** Consumables stack; permanent items are owned once. */
@@ -16,10 +21,30 @@ export interface Item {
 }
 
 export const ITEMS: readonly Item[] = [
-  { id: 'chalk', name: 'Marking chalk', weight: 1, price: 5, stack: 10 },
-  { id: 'flashlight', name: 'Flashlight', weight: 2, price: 30, stack: 1 },
-  { id: 'recorder', name: 'Audio recorder', weight: 3, price: 50, stack: 1 },
-  { id: 'camera', name: 'Field camera', weight: 5, price: 80, stack: 1 },
+  {
+    id: 'chalk', name: 'Marking chalk', category: 'Consumables',
+    description: 'A stick of bright A.R.C. field chalk.',
+    effect: 'Mark walls and floors to track where you have been. One stick per mark.',
+    weight: 1, price: 5, stack: 10,
+  },
+  {
+    id: 'flashlight', name: 'Flashlight', category: 'Tools',
+    description: 'A rugged hand torch for unlit sites.',
+    effect: 'Lets you see and inspect dark areas.',
+    weight: 2, price: 30, stack: 1,
+  },
+  {
+    id: 'recorder', name: 'Audio recorder', category: 'Investigation Equipment',
+    description: 'A pocket recorder issued to field staff.',
+    effect: 'Captures sounds so you can study them for clues.',
+    weight: 3, price: 50, stack: 1,
+  },
+  {
+    id: 'camera', name: 'Field camera', category: 'Investigation Equipment',
+    description: 'A heavy camera for documenting a site.',
+    effect: 'Photographs details you may want to examine again.',
+    weight: 5, price: 80, stack: 1,
+  },
 ];
 
 export type Bag = Readonly<Record<string, number>>;
@@ -52,6 +77,10 @@ export const weight = (bag: Bag, items: readonly Item[] = ITEMS) =>
 
 export const forSale = (player: Player, items: readonly Item[] = ITEMS) =>
   items.filter((i) => !i.buyBackOnly || player.ownedTakeHome.includes(i.id));
+
+/** Storage lists only what the player has, in storage or carried. */
+export const inStorage = (player: Player, items: readonly Item[] = ITEMS) =>
+  items.filter((i) => count(player.storage, i.id) + count(player.carried, i.id) > 0);
 
 export type Change = { ok: true; player: Player } | { ok: false; reason: string };
 const no = (reason: string): Change => ({ ok: false, reason });

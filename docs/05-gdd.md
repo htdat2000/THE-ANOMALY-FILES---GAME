@@ -180,6 +180,8 @@ Carry capacity 10. Starting SP 100.
 | Audio recorder | 3 | 50 | 1 |
 | Field camera | 5 | 80 | 1 |
 
+Item descriptions and effects (Proposed, text in `src/core/inventory.ts`): the Supply Department and Storage show category, description, effect, weight, price and whether it is used up. Storage lists only items the player has. Effects other than chalk apply once a mission uses them.
+
 Training Room only: reward 20, death penalty 10, failure penalty 5. Rejecting costs nothing.
 
 ## 8. Anomaly Database

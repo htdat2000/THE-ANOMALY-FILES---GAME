@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { m000 } from '../missions/m000/definition';
-import { CAPACITY, ITEMS, START_SP, buy, newPlayer, settle, stow, take, weight, type Change, type Item } from '../src/core/inventory';
+import { CAPACITY, ITEMS, START_SP, buy, inStorage, newPlayer, settle, stow, take, weight, type Change, type Item } from '../src/core/inventory';
 import type { MissionHost, MissionModule } from '../src/core/mission';
 import { startRun } from '../src/core/run';
 import { newSave, parseSave, serializeSave } from '../src/core/save';
@@ -19,6 +19,12 @@ describe('shop and weight', () => {
     expect(buy({ ...p, sp: 4 }, 'chalk').ok).toBe(false);
   });
 
+  it('lists only owned items in storage, stored or carried', () => {
+    expect(inStorage(newPlayer())).toEqual([]);
+    const p = { ...newPlayer(), storage: { camera: 1 }, carried: { chalk: 2 } };
+    expect(inStorage(p).map((i) => i.id)).toEqual(['chalk', 'camera']);
+  });
+
   it('blocks going over capacity', () => {
     let p = ok(take(ok(take(ok(take(stocked(), 'camera')), 'recorder')), 'flashlight'));
     expect(weight(p.carried)).toBe(CAPACITY);
@@ -28,7 +34,7 @@ describe('shop and weight', () => {
   });
 
   it('sells a take-home item only after it was owned', () => {
-    const items: Item[] = [...ITEMS, { id: 'key', name: 'Key', weight: 1, price: 10, stack: 1, buyBackOnly: true }];
+    const items: Item[] = [...ITEMS, { id: 'key', name: 'Key', category: 'Special Items', description: '', effect: '', weight: 1, price: 10, stack: 1, buyBackOnly: true }];
     expect(buy(newPlayer(), 'key', items).ok).toBe(false);
     expect(buy({ ...newPlayer(), ownedTakeHome: ['key'] }, 'key', items).ok).toBe(true);
   });
