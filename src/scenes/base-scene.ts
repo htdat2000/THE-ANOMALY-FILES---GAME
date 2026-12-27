@@ -2,21 +2,28 @@ import * as Phaser from 'phaser';
 import { trainingRoom } from '../../missions/m000';
 import { DESK, GATE, TERMINAL, assign, describeAssignment, nearDesk, nearGate, nearTerminal } from '../core/assignment';
 import { COLS, PLAYER_HALF, ROOMS, ROWS, SPAWN, TILE, isWall, move } from '../core/base';
+import { CAPACITY, ITEMS, buy, count, forSale, settle, stow, take, weight, type Change, type Player } from '../core/inventory';
 import { applyResult, checkSuspended, describeResult, reject, startRun, type Board } from '../core/run';
 import { browserStore, loadSave, parseSave, reconcile, serializeSave, writeSave, type SaveData } from '../core/save';
+import { SHOP, STORAGE, nearShop, nearStorage } from '../core/supply';
 import { downloadText, pickText } from './save-file';
 
-type KeyName = 'W' | 'A' | 'S' | 'D' | 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'E' | 'R' | 'F' | 'X' | 'I' | 'ESC';
+type KeyName =
+  | 'W' | 'A' | 'S' | 'D' | 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'E' | 'R' | 'F' | 'X' | 'I' | 'ESC'
+  | 'ONE' | 'TWO' | 'THREE' | 'FOUR' | 'SHIFT';
 /** Which extra keys the open panel accepts. */
-type PanelMode = 'none' | 'offer' | 'confirm' | 'desk' | 'import';
+type PanelMode = 'none' | 'offer' | 'confirm' | 'desk' | 'import' | 'shop' | 'storage';
 
 const MISSIONS = [trainingRoom];
+const NUMBERS = ['ONE', 'TWO', 'THREE', 'FOUR'] as const;
 const FOOTERS: Record<PanelMode, string> = {
   none: 'E / Esc: close',
   offer: 'R: reject    E / Esc: close',
   confirm: 'R: confirm reject    E / Esc: keep it',
   desk: 'F: save now    X: export    I: import    E / Esc: close',
   import: 'I: replace my progress    E / Esc: cancel',
+  shop: 'Number: buy    E / Esc: close',
+  storage: 'Number: carry    Shift+Number: put back    E / Esc: close',
 };
 
 export class BaseScene extends Phaser.Scene {
@@ -24,6 +31,7 @@ export class BaseScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Rectangle;
   private prompt!: Phaser.GameObjects.Text;
   private panel!: Phaser.GameObjects.Text;
+  private hud!: Phaser.GameObjects.Text;
   private readonly store = browserStore();
   private data_!: SaveData;
   private saveFailed = false;
@@ -52,15 +60,20 @@ export class BaseScene extends Phaser.Scene {
     this.add.rectangle(TERMINAL.x, TERMINAL.y, TILE, TILE * 0.7, 0x2f6f62);
     this.add.rectangle(GATE.x, GATE.y, TILE * 2, TILE * 0.7, 0x5b4a8a);
     this.add.rectangle(DESK.x, DESK.y, TILE * 1.4, TILE * 0.7, 0x6b4f35);
+    this.add.rectangle(SHOP.x, SHOP.y, TILE * 1.4, TILE * 0.7, 0x8a5a2b);
+    this.add.rectangle(STORAGE.x, STORAGE.y, TILE * 1.4, TILE * 0.7, 0x3f5a78);
     this.player = this.add.rectangle(SPAWN.x, SPAWN.y, PLAYER_HALF * 2, PLAYER_HALF * 2, 0xd9a441);
     const style = { fontFamily: 'monospace', fontSize: '16px', color: '#d7f5e8', backgroundColor: '#101418' };
     this.prompt = this.add.text(0, 0, '', { ...style, padding: { x: 6, y: 4 } }).setOrigin(0.5).setVisible(false);
+    this.hud = this.add.text(4, 4, '', { ...style, padding: { x: 6, y: 2 } });
     this.panel = this.add
-      .text(480, 270, '', { ...style, padding: { x: 24, y: 20 }, wordWrap: { width: 500 } })
+      .text(480, 270, '', { ...style, padding: { x: 24, y: 20 }, wordWrap: { width: 640 } })
       .setOrigin(0.5)
       .setDepth(1)
       .setVisible(false);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,R,F,X,I,ESC') as typeof this.keys;
+    this.keys = this.input.keyboard!.addKeys(
+      'W,A,S,D,UP,DOWN,LEFT,RIGHT,E,R,F,X,I,ESC,ONE,TWO,THREE,FOUR,SHIFT',
+    ) as typeof this.keys;
     // Keys released while asleep would otherwise stay held.
     this.events.on(Phaser.Scenes.Events.WAKE, () => this.input.keyboard!.resetKeys());
 
@@ -78,6 +91,8 @@ export class BaseScene extends Phaser.Scene {
     const save = JustDown(k.F);
     const exportKey = JustDown(k.X);
     const importKey = JustDown(k.I);
+    // map, not find: every key's press must be consumed.
+    const number = NUMBERS.map((n) => JustDown(k[n])).indexOf(true);
     if (this.panel.visible) {
       if (use || close) this.panel.setVisible(false);
       else if (refuse) this.rejectAssigned();
@@ -85,6 +100,7 @@ export class BaseScene extends Phaser.Scene {
       else if (this.mode === 'desk' && exportKey) this.exportSave();
       else if (this.mode === 'desk' && importKey) this.chooseImport();
       else if (this.mode === 'import' && importKey) this.applyImport();
+      else if (number >= 0) this.pickItem(number, k.SHIFT.isDown);
       return; // the player stands still while reading
     }
     if (this.resumePending) {
@@ -112,6 +128,12 @@ export class BaseScene extends Phaser.Scene {
     } else if (nearDesk(this.player)) {
       this.showPrompt('E: Desk (save)', DESK.x + TILE, DESK.y - TILE);
       if (use) this.showPanel('Your progress saves automatically.', 'desk');
+    } else if (nearShop(this.player)) {
+      this.showPrompt('E: Supply Department', SHOP.x, SHOP.y + TILE * 1.3);
+      if (use) this.showShop();
+    } else if (nearStorage(this.player)) {
+      this.showPrompt('E: Equipment Storage', STORAGE.x, STORAGE.y + TILE * 1.3);
+      if (use) this.showStorage();
     } else {
       this.prompt.setVisible(false);
     }
@@ -121,22 +143,62 @@ export class BaseScene extends Phaser.Scene {
     return this.data_.board;
   }
 
-  /** Every board change goes through here, so it is always saved. */
-  private setBoard(board: Board) {
-    this.data_ = { ...this.data_, board, savedAt: Date.now() };
+  /** Every progress change goes through here, so it is always saved in one write. */
+  private commit(board: Board, player: Player = this.data_.player) {
+    this.data_ = { ...this.data_, board, player, savedAt: Date.now() };
     const ok = writeSave(this.store, this.data_);
     if (!ok && !this.saveFailed) console.warn('Autosave failed');
     this.saveFailed = !ok;
+    this.hud.setText(`SP ${player.sp}   Weight ${weight(player.carried)}/${CAPACITY}`);
   }
 
   private adopt(data: SaveData) {
     this.data_ = data;
-    this.setBoard(reconcile(data.board, MISSIONS.map((m) => m.definition.id)));
+    this.commit(reconcile(data.board, MISSIONS.map((m) => m.definition.id)));
     this.resumePending = this.board.suspended?.inside === true;
   }
 
+  private showShop(message = '') {
+    const { player } = this.data_;
+    const rows = forSale(player).map((i, n) => {
+      const owned = count(player.storage, i.id) + count(player.carried, i.id);
+      return `${n + 1}  ${i.name.padEnd(16)} ${String(i.price).padStart(3)} SP   wt ${i.weight}   owned ${owned}`;
+    });
+    this.showPanel([`Supply Department    SP ${player.sp}`, '', ...rows, '', message].join('\n'), 'shop');
+  }
+
+  private showStorage(message = '') {
+    const { player } = this.data_;
+    const rows = ITEMS.map(
+      (i, n) =>
+        `${n + 1}  ${i.name.padEnd(16)} wt ${i.weight}   storage ${count(player.storage, i.id)}   carried ${count(player.carried, i.id)}`,
+    );
+    const load = weight(player.carried);
+    const head = `Equipment Storage    Carried ${load}/${CAPACITY} (${CAPACITY - load} free)`;
+    this.showPanel([head, '', ...rows, '', message].join('\n'), 'storage');
+  }
+
+  private pickItem(index: number, back: boolean) {
+    const { player } = this.data_;
+    if (this.mode === 'shop') {
+      const item = forSale(player)[index];
+      if (item) this.showShop(this.apply(buy(player, item.id), `Bought ${item.name}. It is in storage.`));
+    } else if (this.mode === 'storage') {
+      const item = ITEMS[index];
+      if (!item) return;
+      const result = back ? stow(player, item.id) : take(player, item.id);
+      this.showStorage(this.apply(result, `${back ? 'Stored' : 'Carrying'} ${item.name}.`));
+    }
+  }
+
+  private apply(result: Change, done: string): string {
+    if (!result.ok) return result.reason;
+    this.commit(this.board, result.player);
+    return done;
+  }
+
   private manualSave() {
-    this.setBoard(this.board);
+    this.commit(this.board);
     this.showPanel(this.saveFailed ? 'Save FAILED. Export a file to keep your progress.' : 'Saved.', 'desk');
   }
 
@@ -178,9 +240,10 @@ export class BaseScene extends Phaser.Scene {
 
   /** Shows why a suspended mission changed, if it did. */
   private reportSuspended(mission: (typeof MISSIONS)[number]): boolean {
-    const { board, notice } = checkSuspended(this.board, mission);
+    const { board, notice, failure } = checkSuspended(this.board, mission);
     if (notice) {
-      this.setBoard(board);
+      const { player } = this.data_;
+      this.commit(board, failure ? settle(player, mission.definition, failure, [], [], true) : player);
       this.showPanel(notice);
     }
     return notice !== null;
@@ -191,7 +254,7 @@ export class BaseScene extends Phaser.Scene {
     if (current && this.reportSuspended(current)) return;
     const pool = MISSIONS.map((m) => m.definition);
     const mission = assign(pool, this.board.assignedId, this.board.completedIds);
-    this.setBoard({ ...this.board, assignedId: mission?.id ?? null });
+    this.commit({ ...this.board, assignedId: mission?.id ?? null });
     this.showPanel(
       describeAssignment(mission, this.board.suspended !== null),
       mission?.rejectable ? 'offer' : 'none',
@@ -210,7 +273,7 @@ export class BaseScene extends Phaser.Scene {
     const pool = MISSIONS.map((m) => m.definition);
     const board = reject(this.board, pool);
     if (!board) return;
-    this.setBoard(board);
+    this.commit(board);
     const next = pool.find((m) => m.id === board.assignedId) ?? null;
     const lines = [`Rejected ${code}.${hadMap ? ' Its saved map was deleted.' : ''}`];
     if (next?.id === id) lines.push('It is the only mission available, so it was drawn again.');
@@ -219,18 +282,24 @@ export class BaseScene extends Phaser.Scene {
 
   private enter(mission: (typeof MISSIONS)[number]) {
     if (this.reportSuspended(mission)) return;
+    const missing = mission.definition.requiredItemIds.filter((id) => !count(this.data_.player.carried, id));
+    if (missing.length && !this.board.suspended?.inside) {
+      this.showPanel(`Required equipment not carried: ${missing.join(', ')}`);
+      return;
+    }
     this.prompt.setVisible(false);
     this.scene.sleep();
     startRun(
       mission,
       this.game,
       this.board.suspended,
-      (result, suspended) => {
-        this.setBoard(applyResult(this.board, mission.definition.id, result, suspended));
+      (result, suspended, player) => {
+        this.commit(applyResult(this.board, mission.definition.id, result, suspended), player);
         this.scene.wake();
         this.showPanel(describeResult(result));
       },
-      (suspended) => this.setBoard({ ...this.board, suspended }),
+      (suspended, player) => this.commit({ ...this.board, suspended }, player),
+      this.data_.player,
     );
   }
 }

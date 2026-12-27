@@ -1,6 +1,6 @@
 # anomaly-files: Product Backlog
 
-**Revision:** 13 | **Updated:** 2026-12-25
+**Revision:** 14 | **Updated:** 2026-12-26
 
 ## Definition of Ready
 Value + acceptance criteria; dependencies unblocked; designs/contracts available; 5 points or less; open questions answered (or a spike first).
@@ -65,7 +65,7 @@ As a player or developer, I want this so that the core game works.
 
 ### US-008 (EP-03) Inventory, weight and shop
 As a player or developer, I want this so that the core game works.
-**Priority:** Must | **Points:** 5 | **Status:** Backlog | **Sprint:** - | **Depends on:** US-007
+**Priority:** Must | **Points:** 5 | **Status:** In Review | **Sprint:** SPR-00 | **Depends on:** US-007
 **Acceptance criteria**
 - Given the previous stories are done, when this is finished, then buying, carrying and losing items on death follow the GDD.
 
@@ -96,5 +96,7 @@ As a player or developer, I want this so that the core game works.
 ## Ideas (unsorted)
 - Passed missions tab and replay (GDD 3.9): no story covers it yet.
 - Quit during a no-exit mission counts as death (GDD 3.7): needs an in-mission menu, no story covers it yet.
+
+- Lend a required item the player cannot afford (GDD 3.13): no story covers it yet.
 
 ## Bugs and tech debt

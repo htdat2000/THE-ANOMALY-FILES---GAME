@@ -170,6 +170,18 @@ A mission can fail by its own criteria, even while the player is at base. SP and
 - Supply Department sells Permanent Items and Consumables for SP. Permanent items can be lost on death; consumables are counted by quantity.
 - Items assist observation, investigation, interaction, preparation and limited survival; they never disable a rule or remove the core challenge.
 
+### 7.1 Values (Proposed)
+Carry capacity 10. Starting SP 100.
+
+| Item | Weight | Price (SP) | Limit |
+|---|---|---|---|
+| Marking chalk (consumable) | 1 | 5 | 10 |
+| Flashlight | 2 | 30 | 1 |
+| Audio recorder | 3 | 50 | 1 |
+| Field camera | 5 | 80 | 1 |
+
+Training Room only: reward 20, death penalty 10, failure penalty 5. Rejecting costs nothing.
+
 ## 8. Anomaly Database
 | Status | Meaning |
 |---|---|

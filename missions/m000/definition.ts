@@ -10,6 +10,6 @@ export const m000: MissionDefinition = {
   exitAllowed: true, rejectable: true,
   requiredItemIds: [], takeHomeItemIds: [],
   objectives: [{ id: 'report', name: 'Report', description: 'File the report.', required: true, rewardSp: 0 }],
-  rewards: { baseSp: 0 },
-  penalties: { deathSp: 0, failureSp: 0, failureItemIds: [] },
+  rewards: { baseSp: 20 },
+  penalties: { deathSp: 10, failureSp: 5, failureItemIds: [] },
 };
