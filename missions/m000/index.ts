@@ -44,7 +44,11 @@ class TrainingRoom extends Phaser.Scene {
       text.setText(lines());
       this.host.requestAutosave();
     });
-    keyboard.on('keydown-SEVEN', () => this.host.addClue({ id: 'note', text: 'The red one is not a button.' }));
+    keyboard.on('keydown-SEVEN', () => {
+  const note = 'The red one is not a button.';
+  this.host.addClue({ id: 'note', text: note });
+  text.setText(`${lines()}\n\nThe note reads: "${note}"\nAdded to your journal.`);
+});
     keyboard.once('keydown-FIVE', () => this.host.finish({ kind: 'exited' }));
     keyboard.on('keydown-SIX', (event: KeyboardEvent) => {
       if (event.repeat) return;

@@ -10,6 +10,7 @@
 - US-006: Exit and resume a mission with its map unchanged; reject from the terminal (R).
 - US-007: Autosave in the browser, including mid-mission; desk in Personal Quarters to save, export and import.
 - US-008: Supply Department, Equipment Storage, SP and carried weight; items lost on death.
+- US-013: New game at the desk, with a confirm step.
 - US-009: Personal Journal and Anomaly Database in the Research Room; save version 3.
 - US-010: Mission 001 design, The Last Guest.
 ### Changed

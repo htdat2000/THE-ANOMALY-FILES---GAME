@@ -97,6 +97,11 @@ As a player or developer, I want this so that the core game works.
 **Acceptance criteria**
 - Given another person has played it, then findings, including SP balance, are logged as backlog items.
 
+### US-013 (EP-03) New game
+**Priority:** Should | **Points:** 1 | **Status:** In Review | **Sprint:** SPR-01 | **Depends on:** US-007
+**Acceptance criteria**
+- Given any progress, when the player confirms New game at the desk, then SP, items, board, journal and database start over. Cancel changes nothing.
+
 ## Ideas (unsorted)
 - Passed missions tab and replay (GDD 3.9): no story covers it yet.
 - Quit during a no-exit mission counts as death (GDD 3.7): needs an in-mission menu, no story covers it yet.

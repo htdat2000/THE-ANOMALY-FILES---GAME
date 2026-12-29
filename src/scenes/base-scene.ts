@@ -4,7 +4,7 @@ import { DESK, GATE, TERMINAL, assign, describeAssignment, nearDesk, nearGate, n
 import { COLS, PLAYER_HALF, ROOMS, ROWS, SPAWN, TILE, isWall, move } from '../core/base';
 import { CAPACITY, buy, count, forSale, inStorage, settle, stow, take, weight, type Change, type Item, type Player } from '../core/inventory';
 import { applyResult, checkSuspended, describeResult, reject, startRun, type Board } from '../core/run';
-import { browserStore, loadSave, parseSave, reconcile, serializeSave, writeSave, type SaveData } from '../core/save';
+import { browserStore, loadSave, newSave, parseSave, reconcile, serializeSave, writeSave, type SaveData } from '../core/save';
 import { addClue, databaseEntries, discover, journalEntries, type Records } from '../core/records';
 import { DATABASE, JOURNAL, SHOP, STORAGE, nearDatabase, nearJournal, nearShop, nearStorage } from '../core/supply';
 import { ItemPanel, type ItemView } from './item-panel';
@@ -12,9 +12,9 @@ import { downloadText, pickText } from './save-file';
 
 type KeyName =
   | 'W' | 'A' | 'S' | 'D' | 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'E' | 'R' | 'F' | 'X' | 'I' | 'ESC'
-  | 'ENTER' | 'SPACE' | 'Q';
+  | 'ENTER' | 'SPACE' | 'Q' | 'N';
 /** Which extra keys the open panel accepts. */
-type PanelMode = 'none' | 'offer' | 'confirm' | 'desk' | 'import';
+type PanelMode = 'none' | 'offer' | 'confirm' | 'desk' | 'import' | 'reset';
 
 const MISSIONS = [trainingRoom];
 const reason = (c: Change) => (c.ok ? '' : c.reason);
@@ -22,8 +22,9 @@ const FOOTERS: Record<PanelMode, string> = {
   none: 'E / Esc: close',
   offer: 'R: reject    E / Esc: close',
   confirm: 'R: confirm reject    E / Esc: keep it',
-  desk: 'F: save now    X: export    I: import    E / Esc: close',
+  desk: 'F: save now    X: export    I: import    N: new game    E / Esc: close',
   import: 'I: replace my progress    E / Esc: cancel',
+  reset: 'N: erase and start over    E / Esc: cancel',
 };
 
 export class BaseScene extends Phaser.Scene {
@@ -77,7 +78,7 @@ export class BaseScene extends Phaser.Scene {
       .setDepth(1)
       .setVisible(false);
     this.keys = this.input.keyboard!.addKeys(
-      'W,A,S,D,UP,DOWN,LEFT,RIGHT,E,R,F,X,I,ESC,ENTER,SPACE,Q',
+      'W,A,S,D,UP,DOWN,LEFT,RIGHT,E,R,F,X,I,ESC,ENTER,SPACE,Q,N',
     ) as typeof this.keys;
     this.items = new ItemPanel(this);
     // Keys released while asleep would otherwise stay held.
@@ -97,6 +98,7 @@ export class BaseScene extends Phaser.Scene {
     const save = JustDown(k.F);
     const exportKey = JustDown(k.X);
     const importKey = JustDown(k.I);
+    const newKey = JustDown(k.N);
     // Read every frame so an old press is not acted on later.
     const up = [JustDown(k.W), JustDown(k.UP)].includes(true);
     const down = [JustDown(k.S), JustDown(k.DOWN)].includes(true);
@@ -117,6 +119,8 @@ export class BaseScene extends Phaser.Scene {
       else if (this.mode === 'desk' && exportKey) this.exportSave();
       else if (this.mode === 'desk' && importKey) this.chooseImport();
       else if (this.mode === 'import' && importKey) this.applyImport();
+      else if (this.mode === 'desk' && newKey) this.showPanel('Start a new game?\nAll progress will be erased. Export first to keep a copy.', 'reset');
+      else if (this.mode === 'reset' && newKey) this.newGame();
       return; // the player stands still while reading
     }
     if (this.resumePending) {
@@ -293,6 +297,12 @@ export class BaseScene extends Phaser.Scene {
     if (!result.ok) return result.reason;
     this.commit(this.board, result.player);
     return done;
+  }
+
+  private newGame() {
+    this.adopt(newSave(this.data_.playerId));
+    this.player.setPosition(SPAWN.x, SPAWN.y);
+    this.showPanel('New game started.');
   }
 
   private manualSave() {
