@@ -7,7 +7,7 @@ export interface ItemView {
   rows: { name: string; note: string }[];
   selected: number;
   empty: string;
-  detail?: { name: string; category: string; description: string; effect: string; facts: string[] };
+  detail?: { name: string; category: string; description: string; heading?: string; effect: string; facts: string[] };
   actions: { label: string; enabled: boolean; run: () => void }[];
   message: string;
   select: (index: number) => void;
@@ -63,7 +63,7 @@ export class ItemPanel {
       line(d.name, 20);
       line(d.category, 13, '#d9a441');
       line(d.description, 15);
-      line('Use', 13, '#d9a441');
+      line(d.heading ?? 'Use', 13, '#d9a441');
       line(d.effect, 15);
       line(d.facts.join('\n'), 14, '#9fb8b0');
     }

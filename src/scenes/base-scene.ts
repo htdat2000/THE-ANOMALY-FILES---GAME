@@ -5,7 +5,8 @@ import { COLS, PLAYER_HALF, ROOMS, ROWS, SPAWN, TILE, isWall, move } from '../co
 import { CAPACITY, buy, count, forSale, inStorage, settle, stow, take, weight, type Change, type Item, type Player } from '../core/inventory';
 import { applyResult, checkSuspended, describeResult, reject, startRun, type Board } from '../core/run';
 import { browserStore, loadSave, parseSave, reconcile, serializeSave, writeSave, type SaveData } from '../core/save';
-import { SHOP, STORAGE, nearShop, nearStorage } from '../core/supply';
+import { addClue, databaseEntries, discover, journalEntries, type Records } from '../core/records';
+import { DATABASE, JOURNAL, SHOP, STORAGE, nearDatabase, nearJournal, nearShop, nearStorage } from '../core/supply';
 import { ItemPanel, type ItemView } from './item-panel';
 import { downloadText, pickText } from './save-file';
 
@@ -34,7 +35,7 @@ export class BaseScene extends Phaser.Scene {
   private readonly store = browserStore();
   private data_!: SaveData;
   private items!: ItemPanel;
-  private station: 'shop' | 'storage' = 'shop';
+  private station: 'shop' | 'storage' | 'journal' | 'database' = 'shop';
   private selected = 0;
   private saveFailed = false;
   private mode: PanelMode = 'none';
@@ -64,6 +65,8 @@ export class BaseScene extends Phaser.Scene {
     this.add.rectangle(DESK.x, DESK.y, TILE * 1.4, TILE * 0.7, 0x6b4f35);
     this.add.rectangle(SHOP.x, SHOP.y, TILE * 1.4, TILE * 0.7, 0x8a5a2b);
     this.add.rectangle(STORAGE.x, STORAGE.y, TILE * 1.4, TILE * 0.7, 0x3f5a78);
+    this.add.rectangle(JOURNAL.x, JOURNAL.y, TILE * 1.4, TILE * 0.7, 0x7a6f4a);
+    this.add.rectangle(DATABASE.x, DATABASE.y, TILE * 1.4, TILE * 0.7, 0x4a6f7a);
     this.player = this.add.rectangle(SPAWN.x, SPAWN.y, PLAYER_HALF * 2, PLAYER_HALF * 2, 0xd9a441);
     const style = { fontFamily: 'monospace', fontSize: '16px', color: '#d7f5e8', backgroundColor: '#101418' };
     this.prompt = this.add.text(0, 0, '', { ...style, padding: { x: 6, y: 4 } }).setOrigin(0.5).setVisible(false);
@@ -141,6 +144,12 @@ export class BaseScene extends Phaser.Scene {
     } else if (nearDesk(this.player)) {
       this.showPrompt('E: Desk (save)', DESK.x + TILE, DESK.y - TILE);
       if (use) this.showPanel('Your progress saves automatically.', 'desk');
+    } else if (nearJournal(this.player)) {
+      this.showPrompt('E: Personal Journal', JOURNAL.x + TILE, JOURNAL.y + TILE * 1.3);
+      if (use) this.openItems('journal');
+    } else if (nearDatabase(this.player)) {
+      this.showPrompt('E: Anomaly Database', DATABASE.x, DATABASE.y + TILE * 1.3);
+      if (use) this.openItems('database');
     } else if (nearShop(this.player)) {
       this.showPrompt('E: Supply Department', SHOP.x, SHOP.y + TILE * 1.3);
       if (use) this.openItems('shop');
@@ -157,8 +166,8 @@ export class BaseScene extends Phaser.Scene {
   }
 
   /** Every progress change goes through here, so it is always saved in one write. */
-  private commit(board: Board, player: Player = this.data_.player) {
-    this.data_ = { ...this.data_, board, player, savedAt: Date.now() };
+  private commit(board: Board, player: Player = this.data_.player, records: Records = this.data_.records) {
+    this.data_ = { ...this.data_, board, player, records, savedAt: Date.now() };
     const ok = writeSave(this.store, this.data_);
     if (!ok && !this.saveFailed) console.warn('Autosave failed');
     this.saveFailed = !ok;
@@ -168,22 +177,37 @@ export class BaseScene extends Phaser.Scene {
   private adopt(data: SaveData) {
     this.data_ = data;
     this.commit(reconcile(data.board, MISSIONS.map((m) => m.definition.id)));
+    let { records } = this.data_;
+    for (const { definition: d } of MISSIONS) {
+      if (this.board.completedIds.includes(d.id)) records = discover(records, d.anomalyId, 'recorded');
+      else if (this.board.suspended && this.board.assignedId === d.id) records = discover(records, d.anomalyId, 'encountered');
+    }
+    this.commit(this.board, this.data_.player, records);
     this.resumePending = this.board.suspended?.inside === true;
   }
 
-  private openItems(station: 'shop' | 'storage') {
+  private openItems(station: BaseScene['station']) {
     this.station = station;
     this.selected = 0;
     this.prompt.setVisible(false);
     this.showItems();
   }
 
+  private entries() {
+    if (this.station === 'journal') {
+      const codes = Object.fromEntries(MISSIONS.map((m) => [m.definition.id, m.definition.code]));
+      return journalEntries(this.data_.records, codes);
+    }
+    return this.station === 'database' ? databaseEntries(this.data_.records) : null;
+  }
+
   private listed(): Item[] {
+    if (this.entries()) return [];
     return this.station === 'shop' ? forSale(this.data_.player) : inStorage(this.data_.player);
   }
 
   private select(index: number) {
-    const length = this.listed().length;
+    const length = (this.entries() ?? this.listed()).length;
     if (!length) return;
     this.selected = (index + length) % length;
     this.showItems();
@@ -204,6 +228,23 @@ export class BaseScene extends Phaser.Scene {
   }
 
   private showItems(message = '') {
+    const entries = this.entries();
+    if (entries) {
+      const journal = this.station === 'journal';
+      this.items.show({
+        title: journal ? 'Personal Journal' : 'Anomaly Database',
+        status: `${entries.length} entries`,
+        rows: entries,
+        selected: this.selected,
+        empty: journal ? 'No clues recorded yet.' : 'No anomalies encountered yet.',
+        detail: entries[this.selected]?.detail,
+        actions: [],
+        message: '',
+        select: (i) => this.select(i),
+        close: () => this.items.close(),
+      });
+      return;
+    }
     const { player } = this.data_;
     const shop = this.station === 'shop';
     const list = this.listed();
@@ -346,17 +387,21 @@ export class BaseScene extends Phaser.Scene {
     }
     this.prompt.setVisible(false);
     this.scene.sleep();
+    const { id, anomalyId } = mission.definition;
+    this.commit(this.board, this.data_.player, discover(this.data_.records, anomalyId, 'encountered'));
     startRun(
       mission,
       this.game,
       this.board.suspended,
       (result, suspended, player) => {
-        this.commit(applyResult(this.board, mission.definition.id, result, suspended), player);
+        const records = result.kind === 'completed' ? discover(this.data_.records, anomalyId, 'recorded') : this.data_.records;
+        this.commit(applyResult(this.board, id, result, suspended), player, records);
         this.scene.wake();
         this.showPanel(describeResult(result));
       },
       (suspended, player) => this.commit({ ...this.board, suspended }, player),
       this.data_.player,
+      (clue) => this.commit(this.board, this.data_.player, addClue(this.data_.records, { ...clue, missionId: id })),
     );
   }
 }

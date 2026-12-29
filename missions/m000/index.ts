@@ -26,6 +26,7 @@ class TrainingRoom extends Phaser.Scene {
       '4  Flip the switch',
       '5  Leave through the exit',
       '6  Mark the wall (uses 1 chalk)',
+      '7  Read the posted note',
     ].join('\n');
     const text = this.add
       .text(480, 270, lines(), { fontFamily: 'monospace', fontSize: '20px', color: '#d7f5e8' })
@@ -43,6 +44,7 @@ class TrainingRoom extends Phaser.Scene {
       text.setText(lines());
       this.host.requestAutosave();
     });
+    keyboard.on('keydown-SEVEN', () => this.host.addClue({ id: 'note', text: 'The red one is not a button.' }));
     keyboard.once('keydown-FIVE', () => this.host.finish({ kind: 'exited' }));
     keyboard.on('keydown-SIX', (event: KeyboardEvent) => {
       if (event.repeat) return;

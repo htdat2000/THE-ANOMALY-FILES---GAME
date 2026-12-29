@@ -1,8 +1,9 @@
 /** The only module that reads or writes saved progress. No Phaser imports. */
 import { newPlayer, type Player } from './inventory';
+import { EMPTY_RECORDS, type Records } from './records';
 import { EMPTY_BOARD, type Board } from './run';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const SAVE_KEY = 'anomaly-files.save';
 /** An unreadable save is copied here before anything can overwrite it. */
 export const BACKUP_KEY = 'anomaly-files.save.unreadable';
@@ -13,12 +14,13 @@ export interface SaveData {
   savedAt: number;
   board: Board;
   player: Player;
+  records: Records;
 }
 
 export type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
 export function newSave(playerId: string = crypto.randomUUID()): SaveData {
-  return { saveVersion: SAVE_VERSION, playerId, savedAt: Date.now(), board: EMPTY_BOARD, player: newPlayer() };
+  return { saveVersion: SAVE_VERSION, playerId, savedAt: Date.now(), board: EMPTY_BOARD, player: newPlayer(), records: EMPTY_RECORDS };
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
@@ -51,10 +53,15 @@ export function parseSave(text: string): SaveData | null {
   try {
     let d: unknown = JSON.parse(text);
     // Version 1 had no inventory.
-    if (isObject(d) && d.saveVersion === 1) d = { ...d, saveVersion: SAVE_VERSION, player: newPlayer() };
+    if (isObject(d) && d.saveVersion === 1) d = { ...d, saveVersion: 2, player: newPlayer() };
+    // Version 2 had no journal or database.
+    if (isObject(d) && d.saveVersion === 2) d = { ...d, saveVersion: SAVE_VERSION, records: EMPTY_RECORDS };
     if (!isObject(d) || d.saveVersion !== SAVE_VERSION) return null;
     if (typeof d.playerId !== 'string' || !Number.isFinite(d.savedAt)) return null;
     if (!isBoard(d.board) || !isPlayer(d.player)) return null;
+    const r = d.records;
+    if (!isObject(r) || !Array.isArray(r.clues) || !isObject(r.anomalies)) return null;
+    if (!r.clues.every((c) => isObject(c) && isStrings([c.missionId, c.id, c.text]))) return null;
     return d as unknown as SaveData;
   } catch {
     return null;

@@ -24,7 +24,7 @@ describe('save', () => {
   it('rejects files that are not a readable save', () => {
     const bad = [
       'nonsense', 'null', '{}',
-      JSON.stringify({ ...save, saveVersion: 2 }),
+      JSON.stringify({ ...save, saveVersion: 9 }),
       JSON.stringify({ ...save, board: { ...save.board, completedIds: [1] } }),
       JSON.stringify({ ...save, board: { ...save.board, assignedId: null } }),
       JSON.stringify({ ...save, board: { ...save.board, suspended: {} } }),

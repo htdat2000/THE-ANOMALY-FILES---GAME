@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 20 | **Updated:** 2026-12-28 | **By chat:** SPR-01 approval | **Status:** Sprint 1
+**Revision:** 21 | **Updated:** 2026-12-29 | **By chat:** US-009 build | **Status:** Sprint 1
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -11,7 +11,7 @@ Stack (ADR-0001): TypeScript, Vite, Phaser 4, Vitest, browser save. GDD: docs/05
 SPR-01 (2026-12-28 to 2027-01-03, approved) | Goal: mission 001 can be passed and failed, clues and record kept | 4 h/day, 4 days assumed
 | Story | Title | Status | Points | Notes |
 |---|---|---|---|---|
-| US-009 | Clue journal, anomaly database | In Sprint | 3 | next |
+| US-009 | Clue journal, anomaly database | In Review | 3 | not run yet |
 | US-010 | Design mission 001 | Done | 3 | design approved; Done once committed |
 | US-011 | Build mission 001 | In Sprint | 5 | set start SP 40 |
 | US-012 | Playtest and tune | In Sprint | 3 | stretch |
@@ -31,7 +31,7 @@ SPR-00 velocity 31 (one sprint, not reliable yet). 11 points left in listed stor
 | 2026-12-21 | Browser save now, online later | simplicity | GDD 11.2 |
 
 ## 5. Contracts and conventions
-Mission contract: v1 in missions/CONTRACT.md + src/core/mission.ts (accepted). All saving goes through src/core/save.ts (save version 2, reads and migrates 1; key `anomaly-files.save`). Bump and migrate when US-009 adds fields.
+Mission contract: v1 in missions/CONTRACT.md + src/core/mission.ts (accepted). All saving goes through src/core/save.ts (save version 3, reads and migrates 1 and 2; key `anomaly-files.save`). Bump and migrate when US-009 adds fields.
 ### Code map
 src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assignment.ts: draw, terminal, gate; inventory.ts: items, SP, weight, shop, penalties; supply.ts: shop and storage spots; run.ts: mission visit, results, suspend, autosave, reject; save.ts: load, write, validate); src/scenes/ Phaser views; tests/; missions/ one folder per mission.
 
@@ -47,9 +47,10 @@ src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assign
 2. US-011 (build mission 001, design in missions/m001/DESIGN.md)
 
 ## 8. Not verified (needs human)
-Nothing pending.
+US-009: typecheck, tests, build, browser play.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-29 | US-009 build | Journal, database, save v3; not run; In Review
 - 2026-12-28 | SPR-01 approval | PO approved plan, mission 001 design, SP values
 - 2026-12-28 | SPR-00 review, SPR-01 plan | 31 pts accepted; plan proposed; code not re-run
 - 2026-12-27 | US-008 close | PO: done; Done once committed

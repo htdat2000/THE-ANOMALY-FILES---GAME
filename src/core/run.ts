@@ -89,7 +89,7 @@ export function describeResult(result: MissionResult): string {
 /**
  * Starts a visit, resuming `resume` if given. `onSave` receives each autosave. `onEnd` is called
  * once, with the first accepted result, after the mission is destroyed. Both receive the player
- * so progress and items are written together. Clues arrive in US-009.
+ * so progress and items are written together.
  */
 export function startRun<S>(
   mission: MissionModule<S>,
@@ -98,6 +98,7 @@ export function startRun<S>(
   onEnd: (result: MissionResult, suspended: Suspended | null, player: Player) => void,
   onSave: (progress: Suspended, player: Player) => void = () => {},
   initial: Player = newPlayer(),
+  onClue: (clue: { id: string; text: string }) => void = () => {},
 ): void {
   const { objectives, exitAllowed, version, takeHomeItemIds } = mission.definition;
   const done = new Set<string>(resume?.objectiveIds);
@@ -124,7 +125,11 @@ export function startRun<S>(
       snapshot: resume?.snapshot ?? null,
     },
     {
-      addClue() {},
+      addClue: (clue) => {
+        if (ended) return;
+        onClue(clue);
+        autosave();
+      },
       completeObjective: (id) => {
         done.add(id);
         autosave();
