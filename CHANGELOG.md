@@ -9,5 +9,8 @@
 - US-005: Mission Gate enters the assigned mission; complete, die and fail return to base and update the board.
 - US-006: Exit and resume a mission with its map unchanged; reject from the terminal (R).
 - US-007: Autosave in the browser, including mid-mission; desk in Personal Quarters to save, export and import.
+- US-008: Supply Department, Equipment Storage, SP and carried weight; items lost on death.
+- US-010: Mission 001 design, The Last Guest.
 ### Changed
 - GDD v0.6: replay and menu rules.
+- GDD 7.1: starting SP 40 and mission 001 rewards (code changes in US-011).

@@ -171,7 +171,7 @@ A mission can fail by its own criteria, even while the player is at base. SP and
 - Items assist observation, investigation, interaction, preparation and limited survival; they never disable a rule or remove the core challenge.
 
 ### 7.1 Values (Proposed)
-Carry capacity 10. Starting SP 100.
+Carry capacity 10. Starting SP 40 (confirmed 2026-12-28).
 
 | Item | Weight | Price (SP) | Limit |
 |---|---|---|---|
@@ -183,6 +183,8 @@ Carry capacity 10. Starting SP 100.
 Item descriptions and effects (Proposed, text in `src/core/inventory.ts`): the Supply Department and Storage show category, description, effect, weight, price and whether it is used up. Storage lists only items the player has. Effects other than chalk apply once a mission uses them.
 
 Training Room only: reward 20, death penalty 10, failure penalty 5. Rejecting costs nothing.
+
+Mission 001 (confirmed): base 30, optional 10, discovery 10, death penalty 10, failure penalty 0. Balance rule: SP stays scarce; check every reward or price change against total shop cost and replay income.
 
 ## 8. Anomaly Database
 | Status | Meaning |

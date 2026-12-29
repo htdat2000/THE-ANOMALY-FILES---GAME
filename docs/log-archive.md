@@ -1,5 +1,10 @@
 # Log archive (newest first)
 
+- 2026-12-25 | US-007 close | PO: save works; Done once committed
+- 2026-12-25 | US-007 build | Save/export/import, mid-mission autosave; typecheck, 18 tests (run, save), build passed; browser not run; In Review
+- 2026-12-24 | US-006 close | PO: it works; Done once committed
+- 2026-12-24 | US-006 build | Exit, resume, reject; typecheck, 16 tests (run, assignment), build, headless playthrough in scratch copy; In Review
+- 2026-12-23 | US-005 close | PO: it works; Done once committed
 - 2026-12-23 | US-005 build | Gate, run.ts, m000 view; typecheck, 4 new tests, build, headless playthrough in scratch copy; In Review
 - 2026-12-23 | US-004 close | PO: panel works on E; Done once committed
 - 2026-12-23 | US-004 build | Terminal and draw; typecheck, 4 new tests, build, headless panel check in scratch copy; In Review

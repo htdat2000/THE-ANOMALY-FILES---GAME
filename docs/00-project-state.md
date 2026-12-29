@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 18 | **Updated:** 2026-12-27 | **By chat:** US-008 close | **Status:** Sprint 0
+**Revision:** 20 | **Updated:** 2026-12-28 | **By chat:** SPR-01 approval | **Status:** Sprint 1
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -8,24 +8,21 @@ Single-player browser supernatural mystery. MVP: base + full mission loop + miss
 Stack (ADR-0001): TypeScript, Vite, Phaser 4, Vitest, browser save. GDD: docs/05-gdd.md (v0.6).
 
 ## 2. Current sprint
-SPR-00 (from 2026-12-21, 1 week) | Goal: stack confirmed, contract final, empty game runs | 4 h/day, 5 days assumed
+SPR-01 (2026-12-28 to 2027-01-03, approved) | Goal: mission 001 can be passed and failed, clues and record kept | 4 h/day, 4 days assumed
 | Story | Title | Status | Points | Notes |
 |---|---|---|---|---|
-| US-001 | Confirm stack, empty game runs | Done | 2 | PO ran it in Codespaces |
-| US-002 | Finalize mission contract | Done | 3 | accepted by PO |
-| US-003 | Walk around the base | Done | 3 | pulled in early; PO tried it |
-| US-004 | Interact, assignment terminal | Done | 3 | pulled in early; PO tried it |
-| US-005 | Enter dummy mission, complete or die | Done | 5 | pulled in early; PO tried it |
-| US-006 | Exit, resume, reject | Done | 5 | pulled in early; PO tried it |
-| US-007 | Save system, export/import | Done | 5 | pulled in early; PO tried it |
-| US-008 | Inventory, weight, shop | Done | 5 | pulled in early; PO accepted |
+| US-009 | Clue journal, anomaly database | In Sprint | 3 | next |
+| US-010 | Design mission 001 | Done | 3 | design approved; Done once committed |
+| US-011 | Build mission 001 | In Sprint | 5 | set start SP 40 |
+| US-012 | Playtest and tune | In Sprint | 3 | stretch |
 
 ## 3. Forecast
-Unknown until 2-3 sprints give a real velocity.
+SPR-00 velocity 31 (one sprint, not reliable yet). 11 points left in listed stories; uncovered ideas are unestimated.
 
 ## 4. Decisions log (latest 10; older in ADRs)
 | Date | Decision | Why | Link |
 |---|---|---|---|
+| 2026-12-28 | Start SP 40; mission 001 pays 30 + 10 + 10 | keep SP scarce | GDD 7.1 |
 | 2026-12-22 | Passed tab; unlimited paid replays; owned items buy-back; menus do not pause | PO | GDD 3.9 |
 | 2026-12-22 | Mission contract v1; updates keep progress unless mission core changes | resume-safe, independent missions | ADR-0002 |
 | 2026-12-21 | Phaser 4 instead of 3 | no code to migrate | ADR-0001 |
@@ -43,22 +40,19 @@ src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assign
 |---|---|---|---|---|
 | 1 | Review GDD items marked (Proposed) | PO | SPR-01 | core rules |
 | 2 | Own view per mission raises cost | PO | mission 002 | schedule |
-| 4 | Confirm proposed economy values (GDD 7.1) | PO | US-012 | balance |
-| 3 | Mission 001 idea | PO | US-010 | mission |
+| 4 | SP balance: PO wants SP scarce, so the player cannot buy almost everything early. Check every reward and price change against the total shop cost and replay income (GDD 3.9, 7.1) | PO + Claude | US-011, then every sprint | balance |
 
 ## 7. Next up
 1. US-009 (clue journal, anomaly database)
+2. US-011 (build mission 001, design in missions/m001/DESIGN.md)
 
 ## 8. Not verified (needs human)
 Nothing pending.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-28 | SPR-01 approval | PO approved plan, mission 001 design, SP values
+- 2026-12-28 | SPR-00 review, SPR-01 plan | 31 pts accepted; plan proposed; code not re-run
 - 2026-12-27 | US-008 close | PO: done; Done once committed
 - 2026-12-27 | US-008 changes | PO: works; added owned-only storage and item details panel; In Review
 - 2026-12-26 | US-008 build | Inventory, shop, SP, save v2; typecheck, 10 tests, build in a partial scratch copy; browser not run; In Review
-- 2026-12-25 | US-007 close | PO: save works; Done once committed
-- 2026-12-25 | US-007 build | Save/export/import, mid-mission autosave; typecheck, 18 tests (run, save), build passed; browser not run; In Review
-- 2026-12-24 | US-006 close | PO: it works; Done once committed
-- 2026-12-24 | US-006 build | Exit, resume, reject; typecheck, 16 tests (run, assignment), build, headless playthrough in scratch copy; In Review
-- 2026-12-23 | US-005 close | PO: it works; Done once committed
 - (older entries: see docs/log-archive.md)
