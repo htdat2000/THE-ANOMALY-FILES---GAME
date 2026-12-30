@@ -1,6 +1,6 @@
 # anomaly-files: Product Backlog
 
-**Revision:** 16 | **Updated:** 2026-12-28
+**Revision:** 17 | **Updated:** 2026-12-30
 
 ## Definition of Ready
 Value + acceptance criteria; dependencies unblocked; designs/contracts available; 5 points or less; open questions answered (or a spike first).
@@ -85,7 +85,7 @@ As a player or developer, I want this so that the core game works.
 
 ### US-011 (EP-04) Build mission 001
 As a player or developer, I want this so that the core game works.
-**Priority:** Must | **Points:** 5 | **Status:** In Sprint | **Sprint:** SPR-01 | **Depends on:** US-010
+**Priority:** Must | **Points:** 5 | **Status:** In Review | **Sprint:** SPR-01 | **Depends on:** US-010
 **Acceptance criteria**
 - Given missions/m001/DESIGN.md, when built, then it can be passed and failed using only the contract.
 - Exit, resume, reject and death behave as designed; m000 is removed from the pool.

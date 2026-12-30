@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 22 | **Updated:** 2026-12-30 | **By chat:** US-009, 013, 014 close | **Status:** Sprint 1
+**Revision:** 23 | **Updated:** 2026-12-30 | **By chat:** US-011 build | **Status:** Sprint 1
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -13,7 +13,7 @@ SPR-01 (2026-12-28 to 2027-01-03, approved) | Goal: mission 001 can be passed an
 |---|---|---|---|---|
 | US-009 | Clue journal, anomaly database | Done | 3 | |
 | US-010 | Design mission 001 | Done | 3 | design approved; Done once committed |
-| US-011 | Build mission 001 | In Sprint | 5 | set start SP 40 |
+| US-011 | Build mission 001 | In Review | 5 | 3 edits to existing files; browser not run |
 | US-012 | Playtest and tune | In Sprint | 3 | stretch |
 | US-013 | New game | Done | 1 | added by PO |
 | US-014 | Journal during a mission | Done | 1 | added by PO |
@@ -45,13 +45,14 @@ src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assign
 | 4 | SP balance: PO wants SP scarce, so the player cannot buy almost everything early. Check every reward and price change against the total shop cost and replay income (GDD 3.9, 7.1) | PO + Claude | US-011, then every sprint | balance |
 
 ## 7. Next up
-1. US-011 (build mission 001, design in missions/m001/DESIGN.md)
+1. US-011: PO applies edits, runs tests, plays it
 2. US-012 (playtest and tune)
 
 ## 8. Not verified (needs human)
-Nothing pending.
+US-011: full-repo typecheck, tests, build and browser play. New files checked only against stand-in core files.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-30 | US-011 build | Mission 001 written; 5 m001 tests and typecheck passed in scratch copy; In Review
 - 2026-12-30 | US-009, 013, 014 close | PO: done; docs sorted by story ID
 - 2026-12-29 | US-009 build | Journal, database, save v3; not run; In Review
 - 2026-12-28 | SPR-01 approval | PO approved plan, mission 001 design, SP values
