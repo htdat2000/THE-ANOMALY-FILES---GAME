@@ -15,6 +15,8 @@
 
 | US-013 | New game (added 2026-12-29, PO request) | 1 | In Review | No | US-007 |
 
+| US-014 | Journal during a mission (added 2026-12-29, PO approved) | 1 | In Review | No | US-009 |
+
 ## Acceptance criteria (full text in the backlog)
 - US-009: a clue found in a mission shows its text in the journal and survives death, failure, reject and reload; entering marks the anomaly Encountered with limited info; passing unlocks the full record; old saves still load (save version 3).
 - US-010: DESIGN.md filled in; every deadly rule has a warning sign and a reachable clue; PO approves.

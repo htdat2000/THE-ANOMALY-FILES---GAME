@@ -13,6 +13,7 @@ SPR-01 (2026-12-28 to 2027-01-03, approved) | Goal: mission 001 can be passed an
 |---|---|---|---|---|
 | US-009 | Clue journal, anomaly database | In Review | 3 | not run yet |
 | US-013 | New game | In Review | 1 | added by PO |
+| US-014 | Journal during a mission | In Review | 1 | added by PO |
 | US-010 | Design mission 001 | Done | 3 | design approved; Done once committed |
 | US-011 | Build mission 001 | In Sprint | 5 | set start SP 40 |
 | US-012 | Playtest and tune | In Sprint | 3 | stretch |

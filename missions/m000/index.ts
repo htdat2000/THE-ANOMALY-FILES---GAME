@@ -27,6 +27,7 @@ class TrainingRoom extends Phaser.Scene {
       '5  Leave through the exit',
       '6  Mark the wall (uses 1 chalk)',
       '7  Read the posted note',
+      'J  Open the journal',
     ].join('\n');
     const text = this.add
       .text(480, 270, lines(), { fontFamily: 'monospace', fontSize: '20px', color: '#d7f5e8' })

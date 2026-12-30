@@ -102,6 +102,11 @@ As a player or developer, I want this so that the core game works.
 **Acceptance criteria**
 - Given any progress, when the player confirms New game at the desk, then SP, items, board, journal and database start over. Cancel changes nothing.
 
+### US-014 (EP-03) Journal during a mission
+**Priority:** Must | **Points:** 1 | **Status:** In Review | **Sprint:** SPR-01 | **Depends on:** US-009
+**Acceptance criteria**
+- Given a mission is running, when J is pressed, then the journal opens with the newest clue selected; the mission keeps running but takes no input until it is closed.
+
 ## Ideas (unsorted)
 - Passed missions tab and replay (GDD 3.9): no story covers it yet.
 - Quit during a no-exit mission counts as death (GDD 3.7): needs an in-mission menu, no story covers it yet.

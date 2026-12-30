@@ -8,6 +8,7 @@ import { browserStore, loadSave, newSave, parseSave, reconcile, serializeSave, w
 import { addClue, databaseEntries, discover, journalEntries, type Records } from '../core/records';
 import { DATABASE, JOURNAL, SHOP, STORAGE, nearDatabase, nearJournal, nearShop, nearStorage } from '../core/supply';
 import { ItemPanel, type ItemView } from './item-panel';
+import { JOURNAL_OVERLAY, JournalOverlay } from './journal-overlay';
 import { downloadText, pickText } from './save-file';
 
 type KeyName =
@@ -197,11 +198,13 @@ export class BaseScene extends Phaser.Scene {
     this.showItems();
   }
 
+  private journal() {
+    const codes = Object.fromEntries(MISSIONS.map((m) => [m.definition.id, m.definition.code]));
+    return journalEntries(this.data_.records, codes);
+  }
+
   private entries() {
-    if (this.station === 'journal') {
-      const codes = Object.fromEntries(MISSIONS.map((m) => [m.definition.id, m.definition.code]));
-      return journalEntries(this.data_.records, codes);
-    }
+    if (this.station === 'journal') return this.journal();
     return this.station === 'database' ? databaseEntries(this.data_.records) : null;
   }
 
@@ -399,6 +402,7 @@ export class BaseScene extends Phaser.Scene {
     this.scene.sleep();
     const { id, anomalyId } = mission.definition;
     this.commit(this.board, this.data_.player, discover(this.data_.records, anomalyId, 'encountered'));
+    this.game.scene.add(JOURNAL_OVERLAY, new JournalOverlay(() => this.journal()), true);
     startRun(
       mission,
       this.game,
@@ -406,6 +410,7 @@ export class BaseScene extends Phaser.Scene {
       (result, suspended, player) => {
         const records = result.kind === 'completed' ? discover(this.data_.records, anomalyId, 'recorded') : this.data_.records;
         this.commit(applyResult(this.board, id, result, suspended), player, records);
+        this.game.scene.remove(JOURNAL_OVERLAY);
         this.scene.wake();
         this.showPanel(describeResult(result));
       },
