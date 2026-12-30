@@ -31,8 +31,8 @@ class Motel extends Phaser.Scene {
     for (const [id, s] of Object.entries(L.SPOTS)) this.marks.set(id, label(s.x, s.y, s.label, '#9fd8c8'));
     this.player = this.add.rectangle(0, 0, PLAYER_HALF * 2, PLAYER_HALF * 2, 0xd9a441);
     const style = { fontFamily: 'monospace', fontSize: '15px', color: '#d7f5e8', backgroundColor: '#101418', padding: { x: 8, y: 5 } };
-    this.prompt = this.add.text(480, 462, '', style).setOrigin(0.5);
-    this.note = this.add.text(480, 510, '', { ...style, wordWrap: { width: 900 }, align: 'center' }).setOrigin(0.5);
+    this.prompt = this.add.text(480, 430, '', style).setOrigin(0.5);
+    this.note = this.add.text(480, 536, '', { ...style, wordWrap: { width: 900 }, align: 'center' }).setOrigin(0.5, 1);
     this.say('AF-001. The car is your way out.    WASD: move   E: interact   J: journal');
     const kb = this.input.keyboard!;
     this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT') as typeof this.keys;
@@ -52,15 +52,8 @@ class Motel extends Phaser.Scene {
     const still = this.menu !== 'none';
     const dx = still ? 0 : Number(k.D.isDown || k.RIGHT.isDown) - Number(k.A.isDown || k.LEFT.isDown);
     const dy = still ? 0 : Number(k.S.isDown || k.DOWN.isDown) - Number(k.W.isDown || k.UP.isDown);
-    const before = { ...s.knocks };
     const started = L.step(s, dx, dy, ms);
     for (const id of started) this.knock(id);
-    for (const id of ['r3', 'r7', 'r12'] as const) {
-      const was = before[id];
-      const now = s.knocks[id];
-      if (L.handleMoving(now) && !L.handleMoving(was)) this.say(`The handle of ${L.DOORS[id]!.label} is moving.`);
-      if (L.handleMoving(was) && now === L.HANDLE_STOPS) this.say('The handle stops.');
-    }
     this.sinceSave += ms;
     if (started.length || this.sinceSave > 1000) {
       this.sinceSave = 0;
@@ -98,7 +91,11 @@ class Motel extends Phaser.Scene {
   }
 
   private knock(id: L.Marked) {
-    this.say(`Knock. Knock. Knock. From inside ${L.DOORS[id]!.label}.`);
+    this.say(
+      L.inside(this.state, id)
+        ? 'The door slams shut behind you. Knock. Knock. Knock.'
+        : `Knock. Knock. Knock. From inside ${L.DOORS[id]!.label}.`,
+    );
     const ctx = (this.sound as unknown as { context?: AudioContext }).context;
     if (!ctx) return;
     for (const delay of [0, 0.8, 1.6]) {

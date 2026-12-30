@@ -5,7 +5,7 @@ const objective = (id: string, name: string, required: boolean, rewardSp: number
 
 export const m001: MissionDefinition = {
   contractVersion: 1,
-  id: 'm001', code: 'AF-001', name: 'The Last Guest', version: '1', anomalyId: 'a001',
+  id: 'm001', code: 'AF-001', name: 'The Last Guest', version: '2', anomalyId: 'a001',
   difficulty: 'easy', type: 'Investigation / Survival',
   description: 'A closed roadside motel that keeps appearing in missing-person files.',
   briefing:

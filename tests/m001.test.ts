@@ -18,11 +18,26 @@ describe('m001 rules', () => {
   it('kills only while the handle moves', () => {
     const s = atDoor(L.newState(), 'r7');
     expect(wait(s, 0)).toEqual(['r7']);
-    expect(L.interact(s)?.dead).toBeUndefined();
-    expect(s.opened).toEqual([]);
     wait(s, L.HANDLE_FROM);
     expect(L.interact(s)?.dead).toBeDefined();
-    wait(s, 10_000);
+    wait(s, L.PAUSE_FROM - L.HANDLE_FROM);
+    expect(L.handleMoving(s.knocks.r7)).toBe(false);
+    expect(L.interact(s)?.dead).toBeDefined(); // the false stop
+    wait(s, L.HANDLE_STOPS);
+    expect(L.interact(s)?.dead).toBeUndefined();
+    expect(s.opened).toEqual(['r7']);
+  });
+
+  it('shuts in a player who goes in early', () => {
+    const s = atDoor(L.newState(), 'r7');
+    wait(s, 0);
+    L.interact(s);
+    expect(s.opened).toEqual(['r7']);
+    for (let i = 0; i < 20; i++) L.step(s, 0, 1, 50);
+    expect(s.opened).toEqual([]);
+    Object.assign(s, center(16, 11));
+    expect(L.interact(s)?.dead).toBeDefined();
+    wait(s, L.HANDLE_STOPS);
     expect(L.interact(s)?.dead).toBeUndefined();
     expect(s.opened).toEqual(['r7']);
   });

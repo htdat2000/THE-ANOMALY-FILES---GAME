@@ -12,7 +12,10 @@ export interface State {
 }
 
 export const HANDLE_FROM = 2500;
-export const HANDLE_STOPS = HANDLE_FROM + 10_000;
+/** The handle pauses, then starts again. Always at the same times. */
+export const PAUSE_FROM = HANDLE_FROM + 6000;
+export const PAUSE_TO = PAUSE_FROM + 2000;
+export const HANDLE_STOPS = PAUSE_TO + 4000;
 
 const at = (col: number, row: number): Point => ({ x: (col + 0.5) * TILE, y: (row + 0.5) * TILE });
 type Rect = [col: number, row: number, w: number, h: number];
@@ -31,7 +34,7 @@ export const DOORS: Record<string, { label: string; col: number; row: number }> 
 };
 export const SPOTS = {
   car: { label: 'Car', ...at(2, 14) },
-  complaint: { label: 'Paper on the desk', ...at(3, 5) },
+  complaint: { label: 'Faded comment card', ...at(3, 5) },
   guestbook: { label: 'Guest book', ...at(6, 5) },
   computer: { label: 'Computer', ...at(1, 8) },
   clipboard: { label: 'Clipboard', ...at(20, 14) },
@@ -42,16 +45,25 @@ export const SPOTS = {
 export type SpotId = keyof typeof SPOTS;
 
 const CLUES: Partial<Record<SpotId, { id: string; text: string }>> = {
-  complaint: { id: 'C1', text: 'Three knocks, from inside my room. I was the only one in there. Then I was not.' },
-  clipboard: { id: 'C2', text: "Rm 12 handle again. Wait till it quits before you go in. Don't ask me why. Key to the office is in 7." },
-  cassette: { id: 'C3', text: "...third one. Don't. It's still turning... wait... wait... there." },
+  complaint: { id: 'C1', text: "[A yellowed comment card, stamped years before the motel closed] \"Someone knocked again. Not at my door. From the other side of it, inside, and I had the only key. Always three, evenly spaced. The first night I went straight in to look. My husband did. I mean I travelled alone.\"" },
+  clipboard: { id: 'C2', text: "MAINTENANCE. \"Rm 12 hardware again. Nothing wrong with it. New girl: finish your smoke before you touch it. If the brass is busy, so is whoever's holding it. Spare office key is in 7, if 7 lets you.\"" },
+  cassette: { id: 'C3', text: "[Tape, a man whispering] \"...that's three. No, leave it. I can see it turning. It wants me to think... [long silence] ...still going. Wait. [silence] There. Now it's only a door.\"" },
 };
 
 export const newState = (): State => ({
   ...at(5, 14), elapsed: 0, opened: [], found: [], clues: [], knocks: {}, near12: false,
 });
 
-export const handleMoving = (t: number | undefined) => t !== undefined && t >= HANDLE_FROM && t < HANDLE_STOPS;
+/** Visibly moving. */
+export const handleMoving = (t: number | undefined) =>
+  t !== undefined && t >= HANDLE_FROM && t < HANDLE_STOPS && !(t >= PAUSE_FROM && t < PAUSE_TO);
+
+/** Whether the player is wholly inside the room behind a door. */
+export function inside(s: State, id: string): boolean {
+  const d = DOORS[id]!;
+  const deep = d.row === 7 ? s.y + PLAYER_HALF <= d.row * TILE : s.y - PLAYER_HALF >= (d.row + 1) * TILE;
+  return deep && Math.abs(s.x - (d.col + 0.5) * TILE) < 1.5 * TILE && Math.abs(s.y - (d.row + 0.5) * TILE) < 5 * TILE;
+}
 
 export function isWall(s: State, col: number, row: number): boolean {
   if (FLOOR.some(([c, r, w, h]) => col >= c && col < c + w && row >= r && row < r + h)) return false;
@@ -87,7 +99,10 @@ export function step(s: State, dirX: number, dirY: number, ms: number): Marked[]
     const near = doorDistance(s, id) <= 2.2 * TILE;
     const first = t === undefined && (id !== 'r3' || s.found.includes('registry'));
     const again = id === 'r12' && !s.near12 && (t ?? 0) >= HANDLE_STOPS;
-    if (near && !s.opened.includes(id) && (first || again)) {
+    // Going in before the handle is done: the door slams and the knocks start over.
+    const trapped = s.opened.includes(id) && t !== undefined && t < HANDLE_STOPS && inside(s, id);
+    if (trapped) s.opened = s.opened.filter((o) => o !== id);
+    if (trapped || (near && !inside(s, id) && !s.opened.includes(id) && (first || again))) {
       s.knocks[id] = 0;
       started.push(id);
     }
@@ -122,8 +137,11 @@ export function interact(s: State): Outcome | null {
   if (!t) return null;
   if (t.kind === 'door') {
     const knock = s.knocks[t.id as Marked];
-    if (handleMoving(knock)) return { message: '', dead: 'you opened a door while the handle was moving' };
-    if (knock !== undefined && knock < HANDLE_FROM) return { message: 'The door does not give.' };
+    // Outside, the door may be opened during the knocks. Shut inside, it may not.
+    const busy = knock !== undefined && knock < HANDLE_STOPS;
+    if (busy && (knock >= HANDLE_FROM || inside(s, t.id))) {
+      return { message: '', dead: 'you opened the door before the handle was done' };
+    }
     const openable =
       t.id === 'r7' || t.id === 'r12' || (t.id === 'r3' && knock !== undefined) ||
       (t.id === 'office' && s.found.includes('key'));
