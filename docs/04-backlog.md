@@ -71,7 +71,7 @@ As a player or developer, I want this so that the core game works.
 
 ### US-009 (EP-03) Clue journal and anomaly database
 As a player or developer, I want this so that the core game works.
-**Priority:** Must | **Points:** 3 | **Status:** In Sprint | **Sprint:** SPR-01 | **Depends on:** US-008
+**Priority:** Must | **Points:** 3 | **Status:** Done | **Sprint:** SPR-01 | **Depends on:** US-008
 **Acceptance criteria**
 - Given a clue found in a mission, when the player dies, fails, rejects or reloads, then its text is still in the journal.
 - Given a mission is entered, then the database shows the anomaly as Encountered with limited information; when passed, then the full record unlocks.
@@ -79,7 +79,7 @@ As a player or developer, I want this so that the core game works.
 
 ### US-010 (EP-04) Design mission 001 on paper
 As a player or developer, I want this so that the core game works.
-**Priority:** Must | **Points:** 3 | **Status:** Done | **Sprint:** SPR-01 | **Depends on:** US-009
+**Priority:** Must | **Points:** 3 | **Status:** Done | **Sprint:** SPR-01 | **Depends on:** US-002
 **Acceptance criteria**
 - Given the design file, then every deadly rule has a warning sign and a reachable clue, and the PO approves it.
 
@@ -98,12 +98,12 @@ As a player or developer, I want this so that the core game works.
 - Given another person has played it, then findings, including SP balance, are logged as backlog items.
 
 ### US-013 (EP-03) New game
-**Priority:** Should | **Points:** 1 | **Status:** In Review | **Sprint:** SPR-01 | **Depends on:** US-007
+**Priority:** Should | **Points:** 1 | **Status:** Done | **Sprint:** SPR-01 | **Depends on:** US-007
 **Acceptance criteria**
 - Given any progress, when the player confirms New game at the desk, then SP, items, board, journal and database start over. Cancel changes nothing.
 
 ### US-014 (EP-03) Journal during a mission
-**Priority:** Must | **Points:** 1 | **Status:** In Review | **Sprint:** SPR-01 | **Depends on:** US-009
+**Priority:** Must | **Points:** 1 | **Status:** Done | **Sprint:** SPR-01 | **Depends on:** US-009
 **Acceptance criteria**
 - Given a mission is running, when J is pressed, then the journal opens with the newest clue selected; the mission keeps running but takes no input until it is closed.
 

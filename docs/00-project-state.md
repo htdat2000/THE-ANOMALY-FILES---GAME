@@ -1,6 +1,6 @@
 # anomaly-files: Project State
 
-**Revision:** 21 | **Updated:** 2026-12-29 | **By chat:** US-009 build | **Status:** Sprint 1
+**Revision:** 22 | **Updated:** 2026-12-30 | **By chat:** US-009, 013, 014 close | **Status:** Sprint 1
 > Single source of truth. Read first, update last, keep to about one page. No secrets or end-user personal data: say where they live and their variable names.
 
 ## 1. Product and stack
@@ -11,15 +11,15 @@ Stack (ADR-0001): TypeScript, Vite, Phaser 4, Vitest, browser save. GDD: docs/05
 SPR-01 (2026-12-28 to 2027-01-03, approved) | Goal: mission 001 can be passed and failed, clues and record kept | 4 h/day, 4 days assumed
 | Story | Title | Status | Points | Notes |
 |---|---|---|---|---|
-| US-009 | Clue journal, anomaly database | In Review | 3 | not run yet |
-| US-013 | New game | In Review | 1 | added by PO |
-| US-014 | Journal during a mission | In Review | 1 | added by PO |
+| US-009 | Clue journal, anomaly database | Done | 3 | |
 | US-010 | Design mission 001 | Done | 3 | design approved; Done once committed |
 | US-011 | Build mission 001 | In Sprint | 5 | set start SP 40 |
 | US-012 | Playtest and tune | In Sprint | 3 | stretch |
+| US-013 | New game | Done | 1 | added by PO |
+| US-014 | Journal during a mission | Done | 1 | added by PO |
 
 ## 3. Forecast
-SPR-00 velocity 31 (one sprint, not reliable yet). 11 points left in listed stories; uncovered ideas are unestimated.
+SPR-00 velocity 31 (one sprint, not reliable yet). 8 points left in listed stories; uncovered ideas are unestimated.
 
 ## 4. Decisions log (latest 10; older in ADRs)
 | Date | Decision | Why | Link |
@@ -45,13 +45,14 @@ src/main.ts game entry; src/core/ shared systems (base.ts: map, movement; assign
 | 4 | SP balance: PO wants SP scarce, so the player cannot buy almost everything early. Check every reward and price change against the total shop cost and replay income (GDD 3.9, 7.1) | PO + Claude | US-011, then every sprint | balance |
 
 ## 7. Next up
-1. US-009 (clue journal, anomaly database)
-2. US-011 (build mission 001, design in missions/m001/DESIGN.md)
+1. US-011 (build mission 001, design in missions/m001/DESIGN.md)
+2. US-012 (playtest and tune)
 
 ## 8. Not verified (needs human)
-US-009: typecheck, tests, build, browser play.
+Nothing pending.
 
 ## 9. Log (append-only, newest first: add new entries at the top)
+- 2026-12-30 | US-009, 013, 014 close | PO: done; docs sorted by story ID
 - 2026-12-29 | US-009 build | Journal, database, save v3; not run; In Review
 - 2026-12-28 | SPR-01 approval | PO approved plan, mission 001 design, SP values
 - 2026-12-28 | SPR-00 review, SPR-01 plan | 31 pts accepted; plan proposed; code not re-run
