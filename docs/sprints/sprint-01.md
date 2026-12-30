@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|
 | US-009 | Clue journal, anomaly database | 3 | Done | No | US-008 |
 | US-010 | Design mission 001 on paper | 3 | Done | No | US-002 |
-| US-011 | Build mission 001 | 5 | In Sprint | No | US-010 |
+| US-011 | Build mission 001 | 5 | In Review | No | US-010 |
 | US-012 | Playtest and tune | 3 | In Sprint | Yes | US-011, another player |
 
 | US-013 | New game (added 2026-12-29, PO request) | 1 | Done | No | US-007 |

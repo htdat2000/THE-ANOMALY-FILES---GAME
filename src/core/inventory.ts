@@ -2,7 +2,7 @@
 import type { MissionDefinition, MissionResult } from './mission';
 
 export const CAPACITY = 10;
-export const START_SP = 100;
+export const START_SP = 40;
 
 export interface Item {
   id: string;

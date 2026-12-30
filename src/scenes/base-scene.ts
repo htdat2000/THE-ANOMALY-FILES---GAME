@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { trainingRoom } from '../../missions/m000';
+import { motel } from '../../missions/m001';
 import { DESK, GATE, TERMINAL, assign, describeAssignment, nearDesk, nearGate, nearTerminal } from '../core/assignment';
 import { COLS, PLAYER_HALF, ROOMS, ROWS, SPAWN, TILE, isWall, move } from '../core/base';
 import { CAPACITY, buy, count, forSale, inStorage, settle, stow, take, weight, type Change, type Item, type Player } from '../core/inventory';
@@ -17,7 +17,7 @@ type KeyName =
 /** Which extra keys the open panel accepts. */
 type PanelMode = 'none' | 'offer' | 'confirm' | 'desk' | 'import' | 'reset';
 
-const MISSIONS = [trainingRoom];
+const MISSIONS = [motel];
 const reason = (c: Change) => (c.ok ? '' : c.reason);
 const FOOTERS: Record<PanelMode, string> = {
   none: 'E / Esc: close',

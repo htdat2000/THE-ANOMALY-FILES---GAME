@@ -14,6 +14,7 @@
 - US-014: J opens the journal during a mission.
 - US-009: Personal Journal and Anomaly Database in the Research Room; save version 3.
 - US-010: Mission 001 design, The Last Guest.
+- US-011: Mission 001, The Last Guest; starting SP 40.
 ### Changed
 - GDD v0.6: replay and menu rules.
 - GDD 7.1: starting SP 40 and mission 001 rewards (code changes in US-011).
